@@ -9,38 +9,51 @@ schedules:
     name: "ブラックフライデーパッケージ"
     start: "2026-11-18"
     end: "2026-12-02"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261118e_bf"
 
   - category: event
     name: "強化完成：サークレット&クローク"
     start: "2026-11-18"
     end: "2026-12-02"
-
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261118enchantcomplete"
   - category: event
     name: "出席チェック"
     start: "2026-11-18"
     end: "2026-12-23"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261118_elogin"
 
   - category: sale
     name: "フォーチュンパッケージ"
     start: "2026-11-25"
     end: "2026-12-02"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261125_fortunepackage"
 
   - category: event
     name: "THANKSミッション 第1期間"
     start: "2026-11-25"
     end: "2026-12-02"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261125me"
 
   - category: event
     name: "THANKSミッション 第2期間"
     start: "2026-12-02"
     end: "2026-12-09"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261125me"
     
   - category: sale
     name: "エヌシージャパン25周年記念パッケージ"
     start: "2026-11-25"
     end: "2026-12-09"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261125ncjspecial25th"
 
   - category: sale
     name: "[11月]CROW PASS"
     start: "2026-11-01"
     end: "2026-11-30"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/2611crow"
+
+  - category: sale
+    name: "[11月]CROW PASS 追加特典"
+    start: "2026-12-02"
+    end: "2026-12-09"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261118_passpresent"

@@ -1478,6 +1478,7 @@ footer {
         entries.push({
           category: source.getAttribute('data-category'),
           name: source.getAttribute('data-name'),
+          url: source.getAttribute('data-url'),
           start: source.getAttribute('data-start'),
           end: source.getAttribute('data-end')
         });
@@ -1596,9 +1597,18 @@ footer {
         category.textContent = entry.category === 'event' ? 'イベント' : '販売';
         label.appendChild(category);
 
-        var name = document.createElement('span');
+        var name = document.createElement(entry.url ? 'a' : 'span');
         name.className = 'schedule-timeline-name';
         name.textContent = entry.name;
+        if (entry.url) {
+          name.href = entry.url;
+          name.target = '_blank';
+          name.rel = 'noopener noreferrer';
+          name.setAttribute(
+            'aria-label',
+            entry.name + '（公式ページ、新しいタブで開く）'
+          );
+        }
         label.appendChild(name);
         var startParts = entry.start.slice(0, 10).split('-');
         var endParts = entry.end.slice(0, 10).split('-');

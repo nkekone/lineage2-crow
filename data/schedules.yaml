@@ -3,6 +3,7 @@ schedules:
     name: "マスター トーマを探せ！"
     start: "2026-11-18"
     end: "2026-12-02"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261118toma"
 
   - category: sale
     name: "ブラックフライデーパッケージ"

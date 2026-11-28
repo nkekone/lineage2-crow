@@ -3,6 +3,7 @@ import shutil
 from datetime import date
 from html import escape
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import markdown
 import yaml
@@ -317,12 +318,29 @@ def render_schedule():
         if end < start:
             raise ValueError(f'{entry_label}.end must be on or after start')
 
+        url = entry.get('url')
+        if url is not None:
+            if not isinstance(url, str) or not url.strip():
+                raise ValueError(f'{entry_label}.url must be a non-empty URL')
+            parsed_url = urlsplit(url)
+            if (
+                parsed_url.scheme not in {'http', 'https'}
+                or not parsed_url.netloc
+            ):
+                raise ValueError(
+                    f'{entry_label}.url must use the http or https scheme'
+                )
+
+        url_attribute = (
+            f' data-url="{escape(url, quote=True)}"' if url is not None else ''
+        )
         parts.append(
             '<div class="schedule-timeline-entry" '
-            'data-category="{}" data-name="{}" '
+            'data-category="{}" data-name="{}"{} '
             'data-start="{}" data-end="{}"></div>'.format(
                 escape(category, quote=True),
                 escape(name, quote=True),
+                url_attribute,
                 escape(start.isoformat(), quote=True),
                 escape(end.isoformat(), quote=True),
             )

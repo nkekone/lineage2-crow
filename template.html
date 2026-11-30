@@ -1015,6 +1015,91 @@ main {
   margin-bottom: 8px;
 }
 
+.today-schedule {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid #dbe4ef;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.today-schedule-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.today-schedule h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.1rem;
+}
+
+.today-schedule-date {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.today-schedule-link {
+  flex-shrink: 0;
+  color: #2563eb;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.today-schedule-link:hover {
+  text-decoration: underline;
+}
+
+.today-schedule-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-schedule-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.today-schedule-category {
+  align-self: start;
+  margin-top: 2px;
+}
+
+.today-schedule-name {
+  color: #334155;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+a.today-schedule-name {
+  color: #1d4ed8;
+  text-decoration: none;
+}
+
+a.today-schedule-name:hover {
+  text-decoration: underline;
+}
+
+.today-schedule-empty {
+  margin: 0;
+  color: #64748b;
+}
+
 .schedule-timeline-scroll {
   width: 100%;
   overflow-x: auto;
@@ -1264,6 +1349,17 @@ footer {
   }
   .content-card {
     padding: 16px;
+  }
+  .today-schedule {
+    margin-top: 20px;
+    padding: 12px;
+  }
+  .today-schedule-header {
+    align-items: center;
+  }
+  .today-schedule-item {
+    grid-template-columns: 1fr;
+    gap: 5px;
   }
   aside {
     width: 100%;
@@ -1688,17 +1784,100 @@ footer {
     });
   }
 
+  function renderTodaySchedules() {
+    var weekdayLabels = ['日', '月', '火', '水', '木', '金', '土'];
+
+    document.querySelectorAll('[data-today-schedule]').forEach(function (container) {
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+      var month = String(today.getMonth() + 1).padStart(2, '0');
+      var day = String(today.getDate()).padStart(2, '0');
+      var todayKey = today.getFullYear() + '-' + month + '-' + day;
+
+      var dateLabel = container.querySelector('[data-today-schedule-date]');
+      dateLabel.textContent = today.getFullYear() + '年' +
+        (today.getMonth() + 1) + '月' + today.getDate() + '日（' +
+        weekdayLabels[today.getDay()] + '）';
+
+      var entries = [];
+      container.querySelectorAll('.schedule-timeline-entry').forEach(function (source) {
+        entries.push({
+          category: source.getAttribute('data-category'),
+          name: source.getAttribute('data-name'),
+          url: source.getAttribute('data-url'),
+          start: source.getAttribute('data-start'),
+          end: source.getAttribute('data-end')
+        });
+      });
+
+      var categoryOrder = { event: 0, sale: 1 };
+      var todayEntries = entries.filter(function (entry) {
+        return entry.category === 'event' &&
+          entry.start.slice(0, 10) <= todayKey &&
+          entry.end.slice(0, 10) >= todayKey;
+      }).sort(function (left, right) {
+        var categoryDifference = categoryOrder[left.category] -
+          categoryOrder[right.category];
+        if (categoryDifference !== 0) {
+          return categoryDifference;
+        }
+        if (left.end !== right.end) {
+          return left.end < right.end ? -1 : 1;
+        }
+        return left.start < right.start ? -1 : left.start > right.start ? 1 : 0;
+      });
+
+      var list = container.querySelector('[data-today-schedule-list]');
+      var empty = container.querySelector('[data-today-schedule-empty]');
+      while (list.firstChild) {
+        list.removeChild(list.firstChild);
+      }
+
+      list.hidden = todayEntries.length === 0;
+      empty.hidden = todayEntries.length !== 0;
+
+      todayEntries.forEach(function (entry) {
+        var item = document.createElement('li');
+        item.className = 'today-schedule-item';
+
+        var category = document.createElement('span');
+        category.className = 'schedule-timeline-category today-schedule-category ' +
+          entry.category;
+        category.textContent = entry.category === 'event' ? 'イベント' : '販売';
+        item.appendChild(category);
+
+        var name = document.createElement(entry.url ? 'a' : 'span');
+        name.className = 'today-schedule-name';
+        name.textContent = entry.name;
+        if (entry.url) {
+          name.href = entry.url;
+          name.target = '_blank';
+          name.rel = 'noopener noreferrer';
+          name.setAttribute(
+            'aria-label',
+            entry.name + '（公式ページ、新しいタブで開く）'
+          );
+        }
+        item.appendChild(name);
+        list.appendChild(item);
+      });
+    });
+  }
+
   function scheduleTimelineMidnightRefresh() {
     var now = new Date();
     var nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     window.setTimeout(function () {
       renderScheduleTimelines();
+      renderTodaySchedules();
       scheduleTimelineMidnightRefresh();
     }, nextMidnight.getTime() - now.getTime() + 100);
   }
 
   renderScheduleTimelines();
-  if (document.querySelector('[data-schedule-timeline]')) {
+  renderTodaySchedules();
+  if (document.querySelector('[data-schedule-timeline]') ||
+      document.querySelector('[data-today-schedule]')) {
     scheduleTimelineMidnightRefresh();
   }
 

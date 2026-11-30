@@ -415,7 +415,7 @@ def parse_schedule_date(value, field, entry_label):
         raise ValueError(f'{entry_label}.{field} is not a valid date') from error
 
 
-def render_schedule():
+def load_schedule_entries():
     yaml_file = DATA_DIR / 'schedules.yaml'
     if not yaml_file.is_file():
         raise FileNotFoundError(f'{yaml_file} not found')
@@ -430,10 +430,7 @@ def render_schedule():
         raise ValueError('schedules.yaml schedules must be a list')
 
     categories = {'event': 'イベント', 'sale': '販売'}
-    parts = [
-        '<div class="schedule-timeline" data-schedule-timeline>',
-        '<div class="schedule-timeline-data" hidden>',
-    ]
+    normalized_entries = []
     for index, entry in enumerate(entries):
         entry_label = f'schedules[{index}]'
         if not isinstance(entry, dict):
@@ -475,19 +472,41 @@ def render_schedule():
         url_attribute = (
             f' data-url="{escape(url, quote=True)}"' if url is not None else ''
         )
+        normalized_entries.append({
+            'category': category,
+            'name': name,
+            'url': url,
+            'start': start.isoformat(),
+            'end': end.isoformat(),
+            'url_attribute': url_attribute,
+        })
+
+    return normalized_entries
+
+
+def render_schedule_entry_data(entries):
+    parts = ['<div class="schedule-timeline-data" hidden>']
+    for entry in entries:
         parts.append(
             '<div class="schedule-timeline-entry" '
             'data-category="{}" data-name="{}"{} '
             'data-start="{}" data-end="{}"></div>'.format(
-                escape(category, quote=True),
-                escape(name, quote=True),
-                url_attribute,
-                escape(start.isoformat(), quote=True),
-                escape(end.isoformat(), quote=True),
+                escape(entry['category'], quote=True),
+                escape(entry['name'], quote=True),
+                entry['url_attribute'],
+                escape(entry['start'], quote=True),
+                escape(entry['end'], quote=True),
             )
         )
-    parts.extend([
-        '</div>',
+    parts.append('</div>')
+    return '\n'.join(parts)
+
+
+def render_schedule():
+    entries = load_schedule_entries()
+    parts = [
+        '<div class="schedule-timeline" data-schedule-timeline>',
+        render_schedule_entry_data(entries),
         '<p class="schedule-timeline-window" '
         'data-schedule-window aria-live="polite"></p>',
         '<div class="schedule-timeline-scroll" '
@@ -498,8 +517,30 @@ def render_schedule():
         'この期間に表示する予定はありません。</p>',
         '<noscript><p>スケジュールの表示にはJavaScriptが必要です。</p></noscript>',
         '</div>',
-    ])
+    ]
     return '\n'.join(parts)
+
+
+def render_today_schedule():
+    entries = load_schedule_entries()
+    return '\n'.join([
+        '<section class="today-schedule" data-today-schedule '
+        'aria-labelledby="today-schedule-title">',
+        '<div class="today-schedule-header">',
+        '<div>',
+        '<h2 id="today-schedule-title">開催中のイベント</h2>',
+        '<p class="today-schedule-date" data-today-schedule-date '
+        'aria-live="polite"></p>',
+        '</div>',
+        '<a href="#schedule" class="today-schedule-link">一覧を見る</a>',
+        '</div>',
+        render_schedule_entry_data(entries),
+        '<ul class="today-schedule-list" data-today-schedule-list></ul>',
+        '<p class="today-schedule-empty" data-today-schedule-empty hidden>'
+        '現在開催中のイベントはありません。</p>',
+        '<noscript><p>開催中のイベント表示にはJavaScriptが必要です。</p></noscript>',
+        '</section>',
+    ])
 
 
 def render_faq(html_content):
@@ -547,6 +588,8 @@ def build():
 
         if page_id == 'coupon':
             html_content = f'{html_content}\n{render_coupons()}'
+        elif page_id == 'home':
+            html_content = f'{html_content}\n{render_today_schedule()}'
         elif page_id == 'schedule':
             html_content = f'{html_content}\n{render_schedule()}'
         elif page_id == 'crowpass':

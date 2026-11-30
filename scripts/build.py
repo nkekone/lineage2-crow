@@ -165,7 +165,16 @@ def render_coupons():
             )
         item_descriptions[normalized_name] = description
 
-    parts = []
+    parts = [
+        '<div class="coupon-nav" aria-label="クーポンの表示切り替え">',
+        '<button type="button" class="coupon-filter-btn is-active" '
+        'data-coupon-filter="current">有効なクーポン</button>',
+        '<button type="button" class="coupon-filter-btn" '
+        'data-coupon-filter="past">過去のクーポン</button>',
+        '</div>',
+        '<p class="coupon-empty" data-coupon-empty hidden>'
+        '現在有効なクーポンはありません。</p>',
+    ]
     for coupon in coupons:
         coupon_id = escape(str(coupon['id']), quote=True)
         name = escape(str(coupon['name']))

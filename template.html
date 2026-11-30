@@ -261,6 +261,48 @@ main {
   background: #f1f3f5;
 }
 
+.coupon-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.coupon-filter-btn {
+  background: #fff;
+  border: 1px solid var(--border-color);
+  color: #475569;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.coupon-filter-btn:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.coupon-filter-btn.is-active {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #fff;
+  box-shadow: 0 2px 4px rgba(44, 62, 80, 0.15);
+}
+
+.coupon-item.is-hidden {
+  display: none;
+}
+
+.coupon-empty {
+  margin: 16px 0;
+  color: #64748b;
+}
+
 .coupon-target {
   margin: 12px 0;
 }
@@ -1666,29 +1708,101 @@ footer {
     scheduleTimelineMidnightRefresh();
   }
 
-  var now = new Date();
-  document.querySelectorAll('.coupon-expiration[data-expires-at]').forEach(function (expiration) {
-    var expiresAt = new Date(expiration.getAttribute('data-expires-at'));
-    if (Number.isNaN(expiresAt.getTime())) {
-      console.error('Invalid coupon expiration date:', expiration.getAttribute('data-expires-at'));
-      return;
+  function updateCouponFilters() {
+    var now = new Date();
+    var currentCount = 0;
+    var pastCount = 0;
+
+    document.querySelectorAll('.coupon-item').forEach(function (couponItem) {
+      var expiration = couponItem.querySelector('.coupon-expiration[data-expires-at]');
+      var isExpired = false;
+
+      couponItem.classList.remove('is-expired');
+      if (expiration) {
+        expiration.classList.remove('is-expired');
+        var existingStatus = couponItem.querySelector('.coupon-expiration-status');
+        if (existingStatus) {
+          existingStatus.remove();
+        }
+
+        var expiresAt = new Date(expiration.getAttribute('data-expires-at'));
+        if (Number.isNaN(expiresAt.getTime())) {
+          console.error('Invalid coupon expiration date:', expiration.getAttribute('data-expires-at'));
+        } else {
+          isExpired = now >= expiresAt;
+        }
+      }
+
+      if (isExpired) {
+        pastCount += 1;
+        couponItem.classList.add('is-expired');
+        if (expiration) {
+          expiration.classList.add('is-expired');
+        }
+        var status = document.createElement('span');
+        status.className = 'coupon-expiration-status';
+        status.textContent = '期限切れ';
+        var couponHeading = couponItem.querySelector('h2');
+        if (couponHeading) {
+          couponHeading.appendChild(status);
+        }
+      } else {
+        currentCount += 1;
+      }
+
+      couponItem.dataset.couponExpired = isExpired ? 'true' : 'false';
+    });
+
+    var activeButton = document.querySelector('.coupon-filter-btn.is-active');
+    var activeFilter = activeButton ? activeButton.getAttribute('data-coupon-filter') : 'current';
+
+    var currentButton = document.querySelector('[data-coupon-filter="current"]');
+    var pastButton = document.querySelector('[data-coupon-filter="past"]');
+    if (currentButton) {
+      currentButton.textContent = '有効なクーポン (' + currentCount + ')';
+    }
+    if (pastButton) {
+      pastButton.textContent = '過去のクーポン (' + pastCount + ')';
     }
 
-    if (now >= expiresAt) {
-      expiration.classList.add('is-expired');
-      var couponItem = expiration.closest('.coupon-item');
-      if (couponItem) {
-        couponItem.classList.add('is-expired');
+    var visibleCount = 0;
+    document.querySelectorAll('.coupon-item').forEach(function (couponItem) {
+      var isExpired = couponItem.dataset.couponExpired === 'true';
+      var shouldShow = activeFilter === 'past' ? isExpired : !isExpired;
+      couponItem.classList.toggle('is-hidden', !shouldShow);
+      if (shouldShow) {
+        visibleCount += 1;
       }
-      var status = document.createElement('span');
-      status.className = 'coupon-expiration-status';
-      status.textContent = '期限切れ';
-      var couponHeading = couponItem && couponItem.querySelector('h2');
-      if (couponHeading) {
-        couponHeading.appendChild(status);
-      }
+    });
+
+    var empty = document.querySelector('[data-coupon-empty]');
+    if (empty) {
+      empty.hidden = activeFilter !== 'current' || visibleCount !== 0;
     }
+  }
+
+  document.querySelectorAll('.coupon-filter-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.coupon-filter-btn').forEach(function (b) {
+        b.classList.remove('is-active');
+      });
+      btn.classList.add('is-active');
+      updateCouponFilters();
+    });
   });
+
+  updateCouponFilters();
+  function couponMidnightRefresh() {
+    var now = new Date();
+    var nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    window.setTimeout(function () {
+      updateCouponFilters();
+      couponMidnightRefresh();
+    }, nextMidnight.getTime() - now.getTime() + 100);
+  }
+  if (document.querySelector('.coupon-item')) {
+    couponMidnightRefresh();
+  }
 
   var filterBtns = document.querySelectorAll('.filter-btn');
   filterBtns.forEach(function (btn) {

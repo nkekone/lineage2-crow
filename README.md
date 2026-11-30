@@ -16,7 +16,7 @@ lineage2-crow/
 │   ├── faq.md               # Q&A本文 (質問は見出し、回答はMarkdown)
 │   ├── invasion.md
 │   ├── boss.md
-│   ├── dimmension_boss.md
+│   ├── dimension_boss.md
 │   ├── crowpass.md
 │   └── accessories.md      # 説明文のみ。アクセサリー一覧は data/ で管理
 ├── scripts/
@@ -56,9 +56,11 @@ schedules:
     end: "2026-12-08"
 ```
 
-終了日時は開始日時より後にしてください。
+終了日は開始日と同日またはそれ以降にしてください。
 
 クーポンを追加・更新する場合は、[data/coupons.yaml](data/coupons.yaml) を編集してください。`name` と `items` を設定し、`code` と `target` は必要な場合だけ記載します。コードを省略すると「クーポンボックスで配布」と表示されます。有効期限は表示用の `expiration.display` と期限判定用の `expiration.at` を設定し、期限情報自体がない場合は `expiration` を省略します。報酬アイテムの `name`、`quantity`、`deletion_date` は未設定の項目が空欄で表示されます。
+
+クーポンページでは、初期表示を有効なクーポンに限定し、「過去のクーポン」を選択すると期限切れのクーポンを確認できます。期限判定はブラウザーの現在日時と `expiration.at` を比較し、日付が変わったタイミングでも自動更新されます。
 
 報酬アイテムの説明を表示する場合は、[data/items.yaml](data/items.yaml) にアイテム名と説明を追加してください。説明が登録されたアイテム名は、マウスオーバー、キーボードフォーカス、タップで説明を確認できます。`(期間限定)`、`(期間制)`、`[刻印]` の表記は説明を照合するときだけ無視し、クーポン表には元のアイテム名をそのまま表示します。
 

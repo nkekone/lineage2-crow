@@ -138,6 +138,138 @@ def render_accessories():
     return '\n'.join(parts)
 
 
+def render_crowpass():
+    yaml_file = DATA_DIR / 'crowpass.yaml'
+    if not yaml_file.is_file():
+        raise FileNotFoundError(f'{yaml_file} not found')
+
+    with yaml_file.open('r', encoding='utf-8') as file:
+        data = yaml.safe_load(file) or {}
+    if not isinstance(data, dict):
+        raise ValueError('crowpass.yaml must contain a mapping')
+
+    years = data.get('years')
+    if not isinstance(years, list):
+        raise ValueError('crowpass.yaml years must be a list')
+
+    link_icon = (
+        '<svg width="15" height="15" viewBox="0 0 24 24" '
+        'fill="none" stroke="currentColor" stroke-width="2.2" '
+        'stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 '
+        '0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9">'
+        '</polyline><line x1="10" y1="14" x2="21" y2="3"></line>'
+        '</svg>'
+    )
+    sub_link_icon = (
+        '<svg width="13" height="13" viewBox="0 0 24 24" '
+        'fill="none" stroke="currentColor" stroke-width="2" '
+        'stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 '
+        '0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9">'
+        '</polyline><line x1="10" y1="14" x2="21" y2="3"></line>'
+        '</svg>'
+    )
+
+    parts = []
+    for year_index, year_data in enumerate(years):
+        year_label = f'years[{year_index}]'
+        if not isinstance(year_data, dict):
+            raise ValueError(f'{year_label} must be a mapping')
+
+        year = year_data.get('year')
+        if not isinstance(year, int):
+            raise ValueError(f'{year_label}.year must be an integer')
+        entries = year_data.get('entries')
+        if not isinstance(entries, list):
+            raise ValueError(f'{year_label}.entries must be a list')
+
+        parts.append('<div class="timeline-year-group">')
+        parts.append('<div class="timeline-year-header">')
+        parts.append(
+            f'<span class="timeline-year-badge">{year}年</span>'
+            '<div class="timeline-year-line"></div>'
+        )
+        parts.append('</div>')
+        parts.append('<div class="timeline-list">')
+
+        for entry_index, entry in enumerate(entries):
+            entry_label = f'{year_label}.entries[{entry_index}]'
+            if not isinstance(entry, dict):
+                raise ValueError(f'{entry_label} must be a mapping')
+
+            month = entry.get('month')
+            title = entry.get('title')
+            url = entry.get('url')
+            if not isinstance(month, str) or not month.strip():
+                raise ValueError(f'{entry_label}.month must be non-empty')
+            if not isinstance(title, str) or not title.strip():
+                raise ValueError(f'{entry_label}.title must be non-empty')
+            if not isinstance(url, str) or not url.strip():
+                raise ValueError(f'{entry_label}.url must be non-empty')
+            parsed_url = urlsplit(url)
+            if parsed_url.scheme not in {'http', 'https'} or not parsed_url.netloc:
+                raise ValueError(f'{entry_label}.url must be a valid HTTP(S) URL')
+
+            parts.append('<div class="timeline-item">')
+            parts.append(
+                '<div class="timeline-node">'
+                f'<span class="timeline-month">{escape(month)}</span>'
+                '</div>'
+            )
+            parts.append('<div class="timeline-content">')
+            parts.append(
+                f'<a href="{escape(url, quote=True)}" target="_blank" '
+                'rel="noopener noreferrer" class="timeline-card">'
+                '<div class="timeline-card-main">'
+                f'<span class="timeline-title">{escape(title)}</span>'
+                '</div>'
+                f'<span class="timeline-link-icon" aria-hidden="true">{link_icon}</span>'
+                '</a>'
+            )
+
+            notes = entry.get('notes') or []
+            if notes:
+                if not isinstance(notes, list):
+                    raise ValueError(f'{entry_label}.notes must be a list')
+                parts.append('<div class="timeline-sub-card">')
+                parts.append('<span class="sub-card-badge">特典・追記</span>')
+                for note_index, note in enumerate(notes):
+                    note_label = f'{entry_label}.notes[{note_index}]'
+                    if not isinstance(note, dict):
+                        raise ValueError(f'{note_label} must be a mapping')
+                    note_title = note.get('title')
+                    note_url = note.get('url')
+                    if not isinstance(note_title, str) or not note_title.strip():
+                        raise ValueError(f'{note_label}.title must be non-empty')
+                    if not isinstance(note_url, str) or not note_url.strip():
+                        raise ValueError(f'{note_label}.url must be non-empty')
+                    note_parsed = urlsplit(note_url)
+                    if (
+                        note_parsed.scheme not in {'http', 'https'}
+                        or not note_parsed.netloc
+                    ):
+                        raise ValueError(
+                            f'{note_label}.url must be a valid HTTP(S) URL'
+                        )
+                    parts.append(
+                        f'<a href="{escape(note_url, quote=True)}" '
+                        'target="_blank" rel="noopener noreferrer" '
+                        'class="sub-card-link">'
+                        f'<span>{escape(note_title)}</span>{sub_link_icon}'
+                        '</a>'
+                    )
+                parts.append('</div>')
+
+            parts.append('</div>')
+            parts.append('</div>')
+
+        parts.append('</div>')
+        parts.append('</div>')
+
+    return '\n'.join(parts)
+
+
 def render_coupons():
     yaml_file = DATA_DIR / 'coupons.yaml'
     if not yaml_file.is_file():
@@ -417,6 +549,8 @@ def build():
             html_content = f'{html_content}\n{render_coupons()}'
         elif page_id == 'schedule':
             html_content = f'{html_content}\n{render_schedule()}'
+        elif page_id == 'crowpass':
+            html_content = f'{html_content}\n{render_crowpass()}'
         elif page_id == 'accessories':
             html_content = f'{html_content}\n{render_accessories()}'
         elif page_id == 'faq':

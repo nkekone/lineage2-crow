@@ -6,6 +6,7 @@
 lineage2-crow/
 ├── data/
 │   ├── coupons.yaml        # クーポン情報と報酬
+│   ├── crowpass.yaml       # CROW PASSの年度・月別リンク
 │   ├── items.yaml          # アイテムの説明
 │   ├── schedules.yaml      # イベント・アイテム販売の期間
 │   └── accessories.yaml    # レアアクセサリーの構造化データ
@@ -37,9 +38,9 @@ lineage2-crow/
 
 ## サイトの更新
 
-ページの本文は `pages/` 内の Markdown ファイルを、クーポン情報は `data/coupons.yaml` を、アイテムの説明は `data/items.yaml` を、レアアクセサリーの一覧データは `data/accessories.yaml` を、サイトのレイアウトは `template.html` を編集してください。画像などの静的ファイルは `assets/` に置きます。生成される `dist/index.html` は直接編集しないでください。
+ページの本文は `pages/` 内の Markdown ファイルを、クーポン情報は `data/coupons.yaml` を、CROW PASSの年度・月別リンクは `data/crowpass.yaml` を、アイテムの説明は `data/items.yaml` を、レアアクセサリーの一覧データは `data/accessories.yaml` を、サイトのレイアウトは `template.html` を編集してください。画像などの静的ファイルは `assets/` に置きます。生成される `dist/index.html` は直接編集しないでください。
 
-`scripts/build.py` は各 Markdown ファイル、`data/coupons.yaml`、`data/items.yaml`、`data/schedules.yaml`、`data/accessories.yaml` をテンプレートに組み込み、`dist/index.html` を生成します。また `assets/` と `sitemap.xml` を `dist/` にコピーします。生成物は `.gitignore` により Git 管理対象外です。
+`scripts/build.py` は各 Markdown ファイル、`data/coupons.yaml`、`data/crowpass.yaml`、`data/items.yaml`、`data/schedules.yaml`、`data/accessories.yaml` をテンプレートに組み込み、`dist/index.html` を生成します。また `assets/` と `sitemap.xml` を `dist/` にコピーします。生成物は `.gitignore` により Git 管理対象外です。
 
 イベントとアイテム販売の期間は [data/schedules.yaml](data/schedules.yaml) の `schedules` に登録します。各項目に分類の `category`（`event` または `sale`）、`name`、`start`、`end` を設定してください。公式ページへのリンクを表示する場合は、任意項目 `url` に `http` または `https` のURLを設定します。URLを設定した予定名は公式ページへのリンクになり、新しいタブで開きます。イベント、販売の順に分け、それぞれ終了日の早い順に並べて、端末の現在日時を基準に過去3日から7日先まで（今日を含む11日間）の曜日付きタイムラインに表示します。イベントと販売は色で区別します。開始日と終了日は `YYYY-MM-DD` 形式で記入し、終了日も表示期間に含みます。予定がない場合は `schedules: []` にします。
 

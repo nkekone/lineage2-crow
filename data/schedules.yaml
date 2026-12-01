@@ -57,3 +57,10 @@ schedules:
     start: "2026-12-02"
     end: "2026-12-09"
     url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261118_passpresent"
+
+  - category: sale
+    name: "[12月]CROW PASS 追加特典"
+    start: "2026-12-01"
+    end: "2026-12-31"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/2612_crowpass"
+  

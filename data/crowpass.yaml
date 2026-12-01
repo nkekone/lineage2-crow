@@ -1,6 +1,9 @@
 years:
   - year: 2026
     entries:
+      - month: "12月"
+        title: "「[12月]CROW PASS」販売のお知らせ"
+        url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/2612_crowpass"
       - month: "11月"
         title: "「[11月]CROW PASS」販売のお知らせ"
         url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/2611crow"

@@ -19,6 +19,7 @@ lineage2-crow/
 │   ├── boss.md
 │   ├── dimension_boss.md
 │   ├── crowpass.md
+│   ├── weekly_monthly.md  # ウィークリーマンスリーパッケージ
 │   └── accessories.md      # 説明文のみ。アクセサリー一覧は data/ で管理
 ├── scripts/
 │   └── build.py            # 公開ファイルを生成するビルドスクリプト

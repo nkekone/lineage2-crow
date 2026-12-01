@@ -27,6 +27,7 @@ PAGE_ORDER = [
     'boss',
     'dimension_boss',
     'crowpass',
+    'weekly_monthly',
     'accessories'
     ]
 

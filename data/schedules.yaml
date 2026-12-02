@@ -64,3 +64,14 @@ schedules:
     end: "2026-12-31"
     url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/2612_crowpass"
   
+  - category: event
+    name: "イオラのラッキーチャレンジ"
+    start: "2026-12-02"
+    end: "2026-12-16"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261202e_lucky"
+
+  - category: event
+    name: "真冬の灼熱討伐戦"
+    start: "2026-12-02"
+    end: "2026-12-23"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261202e_event"

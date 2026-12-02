@@ -1695,7 +1695,7 @@ footer {
       var firstKey = toDateKey(dates[0]);
       var lastKey = toDateKey(dates[dates.length - 1]);
       var visibleEntries = entries.filter(function (entry) {
-        return entry.end.slice(0, 10) >= firstKey &&
+        return entry.end.slice(0, 10) > todayKey &&
           entry.start.slice(0, 10) <= lastKey;
       });
       var table = container.querySelector('[data-schedule-table]');
@@ -1866,7 +1866,7 @@ footer {
       var todayEntries = entries.filter(function (entry) {
         return entry.category === 'event' &&
           entry.start.slice(0, 10) <= todayKey &&
-          entry.end.slice(0, 10) >= todayKey;
+          entry.end.slice(0, 10) > todayKey;
       }).sort(function (left, right) {
         var categoryDifference = categoryOrder[left.category] -
           categoryOrder[right.category];

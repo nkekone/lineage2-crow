@@ -1,3 +1,21 @@
+- id: november-crow-pass-bonus
+  name: "[11月]CROW PASS 追加特典"
+  expiration:
+    display: "2026年12月9日(水)定期メンテナンス前まで"
+    at: "2026-12-09T23:59:59+09:00"
+  target:
+    - "[11月]CROW PASSを10枚購入しているアカウント"
+  items:
+    - name: "Lv6～Lv8宝石交換チケット (期間制)"
+      quantity: "2"
+      deletion_date: "2026/12/9(水)"
+    - name: "超越強化石"
+      quantity: "2"
+    - name: "エリクサー パウダー"
+      quantity: "20"
+    - name: "ルーンストーン"
+      quantity: "20,000"
+
 - id: crow-thanks
   name: "クロウサーバーPURPLEコイン100万円分争奪戦 生放送 視聴後クーポン"
   code: "261120L2CrowThanks2"

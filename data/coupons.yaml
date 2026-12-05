@@ -1,3 +1,47 @@
+- id: 2026-l2day-broadcast-present
+  name: "「りね２てれび L2DAY記念生放送」クーポン・視聴者プレゼント"
+  code: "261205THANKSCROW"
+  expiration:
+    display: "2026年12月23日(水)定期メンテナンス前まで"
+    at: "2026-12-23T23:59:59+09:00"
+  items:
+    - name: "ルーンストーン"
+      quantity: "10,000"
+    - name: "変身スクロール(期間制)刻印"
+      quantity: "50"
+      deletion_date: "2026/12/23(水)"
+    - name: "バーサーカー スクロール(期間制)刻印"
+      quantity: "50"
+      deletion_date: "2026/12/23(水)"
+    - name: "人形召喚券(一般〜英雄)：11回(期間制)刻印"
+      quantity: "3"
+      deletion_date: "2026/12/23(水)"
+    - name: "祝福された精錬石セット(期間制)刻印"
+      quantity: "1"
+      deletion_date: "2026/12/23(水)"
+
+- id: 2026-l2day-quiz-reward
+  name: "「りね２てれび L2DAY記念生放送」クイズ報賞"
+  code: "261205L2DAYCROW"
+  expiration:
+    display: "2026年12月23日(水)定期メンテナンス前まで"
+    at: "2026-12-23T23:59:59+09:00"
+  items:
+    - name: "ルーンストーン"
+      quantity: "20,000"
+    - name: "攻撃力強化スクロール(期間制)刻印"
+      quantity: "100"
+      deletion_date: "2026/12/23(水)"
+    - name: "防御力強化スクロール(期間制)刻印"
+      quantity: "100"
+      deletion_date: "2026/12/23(水)"
+    - name: "経験値向上スクロール(期間制)刻印"
+      quantity: "100"
+      deletion_date: "2026/12/23(水)"
+    - name: "人形召喚券(一般〜英雄)：11回(期間制)刻印"
+      quantity: "5"
+      deletion_date: "2026/12/23(水)"
+
 - id: november-crow-pass-bonus
   name: "[11月]CROW PASS 追加特典"
   expiration:

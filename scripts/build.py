@@ -44,6 +44,182 @@ def normalize_item_name(name):
     return ITEM_NAME_QUALIFIERS.sub('', name).strip()
 
 
+def load_notices():
+    yaml_file = DATA_DIR / 'notices.yaml'
+    if not yaml_file.is_file():
+        raise FileNotFoundError(f'{yaml_file} not found')
+
+    with yaml_file.open('r', encoding='utf-8') as file:
+        data = yaml.safe_load(file)
+    if not isinstance(data, dict):
+        raise ValueError('notices.yaml must contain a mapping')
+
+    notices = data.get('notices')
+    if not isinstance(notices, list):
+        raise ValueError('notices.yaml notices must be a list')
+
+    categories = {'event', 'sale'}
+    event_types = {'standard_event', 'purchase_bonus'}
+    sale_types = {
+        'crowpass', 'limited_package', 'season_pass', 'other_sale',
+    }
+    payment_types = {
+        'free', 'optional_purchase', 'purchase_required', 'unreviewed',
+    }
+    collections = {'crowpass', 'limited_packages'}
+    normalized_notices = []
+
+    for index, notice in enumerate(notices):
+        notice_label = f'notices[{index}]'
+        if not isinstance(notice, dict):
+            raise ValueError(f'{notice_label} must be a mapping')
+
+        category = notice.get('category')
+        if not isinstance(category, str) or category not in categories:
+            raise ValueError(
+                f'{notice_label}.category must be one of: '
+                f'{", ".join(sorted(categories))}'
+            )
+
+        notice_type = notice.get('type')
+        if not isinstance(notice_type, str) or not notice_type.strip():
+            raise ValueError(f'{notice_label}.type must be non-empty')
+        allowed_types = event_types if category == 'event' else sale_types
+        if notice_type not in allowed_types:
+            raise ValueError(
+                f'{notice_label}.type must be one of: '
+                f'{", ".join(sorted(allowed_types))}'
+            )
+
+        title = notice.get('title')
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError(f'{notice_label}.title must be non-empty')
+
+        name = notice.get('name')
+        if name is not None and (
+            not isinstance(name, str) or not name.strip()
+        ):
+            raise ValueError(f'{notice_label}.name must be non-empty')
+
+        url = notice.get('url')
+        if url is not None:
+            if not isinstance(url, str) or not url.strip():
+                raise ValueError(f'{notice_label}.url must be non-empty')
+            parsed_url = urlsplit(url)
+            if (
+                parsed_url.scheme not in {'http', 'https'}
+                or not parsed_url.netloc
+            ):
+                raise ValueError(f'{notice_label}.url must be a valid HTTP(S) URL')
+
+        payment = notice.get('payment')
+        if category == 'event' and (
+            not isinstance(payment, str) or payment not in payment_types
+        ):
+            raise ValueError(
+                f'{notice_label}.payment must be one of: '
+                f'{", ".join(sorted(payment_types))}'
+            )
+        if payment is not None and (
+            not isinstance(payment, str) or payment not in payment_types
+        ):
+            raise ValueError(
+                f'{notice_label}.payment must be one of: '
+                f'{", ".join(sorted(payment_types))}'
+            )
+
+        published_on = notice.get('published_on')
+        if published_on is not None:
+            published_on = parse_schedule_date(
+                published_on, 'published_on', notice_label
+            )
+
+        edition = notice.get('edition')
+        if edition is not None:
+            if (
+                not isinstance(edition, str)
+                or not re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])', edition)
+            ):
+                raise ValueError(
+                    f'{notice_label}.edition must use the YYYY-MM format'
+                )
+
+        notice_collections = notice.get('collections', [])
+        if not isinstance(notice_collections, list):
+            raise ValueError(f'{notice_label}.collections must be a list')
+        if any(
+            not isinstance(collection, str) or collection not in collections
+            for collection in notice_collections
+        ):
+            raise ValueError(
+                f'{notice_label}.collections contains an unsupported collection'
+            )
+        if (
+            'limited_packages' in notice_collections
+            and published_on is None
+        ):
+            raise ValueError(
+                f'{notice_label}.published_on is required for limited_packages'
+            )
+        if notice_collections and url is None:
+            raise ValueError(
+                f'{notice_label}.url is required for archive collections'
+            )
+        if 'crowpass' in notice_collections and edition is None:
+            raise ValueError(
+                f'{notice_label}.edition is required for crowpass'
+            )
+        if 'crowpass' in notice_collections and notice_type != 'crowpass':
+            raise ValueError(
+                f'{notice_label}.type must be crowpass for the crowpass collection'
+            )
+
+        periods = notice.get('periods', [])
+        if not isinstance(periods, list):
+            raise ValueError(f'{notice_label}.periods must be a list')
+        normalized_periods = []
+        for period_index, period in enumerate(periods):
+            period_label = f'{notice_label}.periods[{period_index}]'
+            if not isinstance(period, dict):
+                raise ValueError(f'{period_label} must be a mapping')
+            period_name = period.get('name')
+            if period_name is not None and (
+                not isinstance(period_name, str) or not period_name.strip()
+            ):
+                raise ValueError(f'{period_label}.name must be non-empty')
+
+            start = parse_schedule_date(
+                period.get('start'), 'start', period_label
+            )
+            end = parse_schedule_date(period.get('end'), 'end', period_label)
+            if end < start:
+                raise ValueError(
+                    f'{period_label}.end must be on or after start'
+                )
+
+            normalized_periods.append({
+                'name': period_name,
+                'start': start.isoformat(),
+                'end': end.isoformat(),
+            })
+
+        normalized_notices.append({
+            'category': category,
+            'type': notice_type,
+            'payment': payment,
+            'title': title,
+            'name': name,
+            'url': url,
+            'published_on': published_on,
+            'edition': edition,
+            'collections': notice_collections,
+            'periods': normalized_periods,
+            'notes': notice.get('notes'),
+        })
+
+    return normalized_notices
+
+
 def render_accessories():
     yaml_file = DATA_DIR / 'accessories.yaml'
     if not yaml_file.is_file():
@@ -141,18 +317,25 @@ def render_accessories():
 
 
 def render_crowpass():
-    yaml_file = DATA_DIR / 'crowpass.yaml'
-    if not yaml_file.is_file():
-        raise FileNotFoundError(f'{yaml_file} not found')
+    notices = [
+        notice for notice in load_notices()
+        if 'crowpass' in notice['collections']
+    ]
+    notices.sort(key=lambda notice: notice['edition'], reverse=True)
 
-    with yaml_file.open('r', encoding='utf-8') as file:
-        data = yaml.safe_load(file) or {}
-    if not isinstance(data, dict):
-        raise ValueError('crowpass.yaml must contain a mapping')
-
-    years = data.get('years')
-    if not isinstance(years, list):
-        raise ValueError('crowpass.yaml years must be a list')
+    grouped_notices = {}
+    for notice in notices:
+        year, month = notice['edition'].split('-')
+        grouped_notices.setdefault(int(year), []).append({
+            'month': f'{int(month)}月',
+            'title': notice['title'],
+            'url': notice['url'],
+            'notes': notice['notes'],
+        })
+    years = [
+        {'year': year, 'entries': entries}
+        for year, entries in sorted(grouped_notices.items(), reverse=True)
+    ]
 
     link_icon = (
         '<svg width="15" height="15" viewBox="0 0 24 24" '
@@ -273,14 +456,11 @@ def render_crowpass():
 
 
 def render_limited_packages():
-    yaml_file = DATA_DIR / 'limited_packages.yaml'
-    if not yaml_file.is_file():
-        raise FileNotFoundError(f'{yaml_file} not found')
-
-    with yaml_file.open('r', encoding='utf-8') as file:
-        entries = yaml.safe_load(file) or []
-    if not isinstance(entries, list):
-        raise ValueError('limited_packages.yaml must contain a list')
+    entries = [
+        notice for notice in load_notices()
+        if 'limited_packages' in notice['collections']
+    ]
+    entries.sort(key=lambda notice: notice['published_on'], reverse=True)
 
     link_icon = (
         '<svg width="15" height="15" viewBox="0 0 24 24" '
@@ -295,21 +475,9 @@ def render_limited_packages():
     parts = []
     current_month = None
     for index, entry in enumerate(entries):
-        entry_label = f'limited_packages[{index}]'
-        if not isinstance(entry, dict):
-            raise ValueError(f'{entry_label} must be a mapping')
-
-        title = entry.get('title')
-        url = entry.get('url')
-        notice_date = entry.get('date')
-        if not isinstance(title, str) or not title.strip():
-            raise ValueError(f'{entry_label}.title must be non-empty')
-        if not isinstance(url, str) or not url.strip():
-            raise ValueError(f'{entry_label}.url must be non-empty')
-        parsed_url = urlsplit(url)
-        if parsed_url.scheme not in {'http', 'https'} or not parsed_url.netloc:
-            raise ValueError(f'{entry_label}.url must be a valid HTTP(S) URL')
-        notice_date = parse_schedule_date(notice_date, 'date', entry_label)
+        title = entry['title']
+        url = entry['url']
+        notice_date = entry['published_on']
 
         month_key = (notice_date.year, notice_date.month)
         if month_key != current_month:
@@ -493,70 +661,26 @@ def parse_schedule_date(value, field, entry_label):
 
 
 def load_schedule_entries():
-    yaml_file = DATA_DIR / 'schedules.yaml'
-    if not yaml_file.is_file():
-        raise FileNotFoundError(f'{yaml_file} not found')
-
-    with yaml_file.open('r', encoding='utf-8') as file:
-        schedule = yaml.safe_load(file)
-    if not isinstance(schedule, dict):
-        raise ValueError('schedules.yaml must contain a mapping')
-
-    entries = schedule.get('schedules', [])
-    if not isinstance(entries, list):
-        raise ValueError('schedules.yaml schedules must be a list')
-
-    categories = {'event': 'イベント', 'sale': '販売'}
     normalized_entries = []
-    for index, entry in enumerate(entries):
-        entry_label = f'schedules[{index}]'
-        if not isinstance(entry, dict):
-            raise ValueError(f'{entry_label} must be a mapping')
-
-        category = entry.get('category')
-        if not isinstance(category, str) or category not in categories:
-            raise ValueError(
-                f'{entry_label}.category must be one of: '
-                f'{", ".join(categories)}'
+    for notice_index, notice in enumerate(load_notices()):
+        for period_index, period in enumerate(notice['periods']):
+            entry_label = (
+                f'notices[{notice_index}].periods[{period_index}]'
             )
-
-        name = entry.get('name')
-        if not isinstance(name, str) or not name.strip():
-            raise ValueError(f'{entry_label}.name must be a non-empty string')
-
-        start = parse_schedule_date(
-            entry.get('start'), 'start', entry_label
-        )
-        end = parse_schedule_date(
-            entry.get('end'), 'end', entry_label
-        )
-        if end < start:
-            raise ValueError(f'{entry_label}.end must be on or after start')
-
-        url = entry.get('url')
-        if url is not None:
-            if not isinstance(url, str) or not url.strip():
-                raise ValueError(f'{entry_label}.url must be a non-empty URL')
-            parsed_url = urlsplit(url)
-            if (
-                parsed_url.scheme not in {'http', 'https'}
-                or not parsed_url.netloc
-            ):
-                raise ValueError(
-                    f'{entry_label}.url must use the http or https scheme'
-                )
-
-        url_attribute = (
-            f' data-url="{escape(url, quote=True)}"' if url is not None else ''
-        )
-        normalized_entries.append({
-            'category': category,
-            'name': name,
-            'url': url,
-            'start': start.isoformat(),
-            'end': end.isoformat(),
-            'url_attribute': url_attribute,
-        })
+            name = period['name'] or notice['name'] or notice['title']
+            url = notice['url']
+            url_attribute = (
+                f' data-url="{escape(url, quote=True)}"'
+                if url is not None else ''
+            )
+            normalized_entries.append({
+                'category': notice['category'],
+                'name': name,
+                'url': url,
+                'start': period['start'],
+                'end': period['end'],
+                'url_attribute': url_attribute,
+            })
 
     return normalized_entries
 

@@ -6,10 +6,8 @@
 lineage2-crow/
 ├── data/
 │   ├── coupons.yaml        # クーポン情報と報酬
-│   ├── crowpass.yaml       # CROW PASSの年度・月別リンク
-│   ├── limited_packages.yaml # 限定パッケージのお知らせ
+│   ├── notices.yaml        # お知らせ・スケジュール・履歴ページの元データ
 │   ├── items.yaml          # アイテムの説明
-│   ├── schedules.yaml      # イベント・アイテム販売の期間
 │   └── accessories.yaml    # レアアクセサリーの構造化データ
 ├── pages/                  # ページ原稿 (Markdown)
 │   ├── home.md
@@ -41,28 +39,41 @@ lineage2-crow/
 
 ## サイトの更新
 
-ページの本文は `pages/` 内の Markdown ファイルを、クーポン情報は `data/coupons.yaml` を、CROW PASSの年度・月別リンクは `data/crowpass.yaml` を、限定パッケージのお知らせは `data/limited_packages.yaml` を、アイテムの説明は `data/items.yaml` を、レアアクセサリーの一覧データは `data/accessories.yaml` を、サイトのレイアウトは `template.html` を編集してください。画像などの静的ファイルは `assets/` に置きます。生成される `dist/index.html` は直接編集しないでください。
+ページの本文は `pages/` 内の Markdown ファイルを、お知らせ・スケジュール・CROW PASSと限定パッケージの履歴データは `data/notices.yaml` を、クーポン情報は `data/coupons.yaml` を、アイテムの説明は `data/items.yaml` を、レアアクセサリーの一覧データは `data/accessories.yaml` を、サイトのレイアウトは `template.html` を編集してください。画像などの静的ファイルは `assets/` に置きます。生成される `dist/index.html` は直接編集しないでください。
 
-`scripts/build.py` は各 Markdown ファイル、`data/coupons.yaml`、`data/crowpass.yaml`、`data/limited_packages.yaml`、`data/items.yaml`、`data/schedules.yaml`、`data/accessories.yaml` をテンプレートに組み込み、`dist/index.html` を生成します。また `assets/` と `sitemap.xml` を `dist/` にコピーします。生成物は `.gitignore` により Git 管理対象外です。
+`scripts/build.py` は各 Markdown ファイル、`data/coupons.yaml`、`data/notices.yaml`、`data/items.yaml`、`data/accessories.yaml` をテンプレートに組み込み、`dist/index.html` を生成します。また `assets/` と `sitemap.xml` を `dist/` にコピーします。生成物は `.gitignore` により Git 管理対象外です。
 
-限定パッケージのお知らせは `data/limited_packages.yaml` に掲載日、タイトル、公式URLを登録します。掲載日は `YYYY-MM-DD` 形式で記入し、新しい順に並べてください。
+## お知らせ・スケジュールの登録
 
-イベントとアイテム販売の期間は [data/schedules.yaml](data/schedules.yaml) の `schedules` に登録します。各項目に分類の `category`（`event` または `sale`）、`name`、`start`、`end` を設定してください。公式ページへのリンクを表示する場合は、任意項目 `url` に `http` または `https` のURLを設定します。URLを設定した予定名は公式ページへのリンクになり、新しいタブで開きます。イベント、販売の順に分け、それぞれ終了日の早い順に並べて、端末の現在日時を基準に過去3日から7日先まで（今日を含む11日間）の曜日付きタイムラインに表示します。イベントと販売は色で区別します。開始日と終了日は `YYYY-MM-DD` 形式で記入し、終了日も表示期間に含みます。予定がない場合は `schedules: []` にします。
+イベントや販売のお知らせは [data/notices.yaml](data/notices.yaml) に登録します。1件のお知らせに公式タイトルとURLを記録し、必要な場合は `periods` にスケジュール期間を追加します。同じお知らせに複数の開催期間がある場合も、1件のレコード内に複数の期間を設定できます。スケジュール表示名を公式タイトルと変える場合は `name`、期間ごとに表示名が違う場合は各期間の `name` を指定します。
+
+`category` はスケジュール表示上の大分類（`event` または `sale`）、`type` は内容の分類（例: `standard_event`、`purchase_bonus`、`crowpass`、`limited_package`）です。イベントには `payment` を設定し、`free`（購入不要）、`optional_purchase`（購入は任意）、`purchase_required`（購入必須）、`unreviewed`（未確認）で購入条件を区別します。販売期間や掲載日が不明な履歴レコードは、分かる項目だけ登録してください。
 
 ```yaml
-schedules:
+notices:
   - category: event
-    name: "イベント名"
-    start: "2026-12-01"
-    end: "2026-12-08"
+    type: standard_event
+    payment: unreviewed
+    title: "イベントのお知らせ"
     url: "https://example.com/event"
+    periods:
+      - name: "イベント名"
+        start: "2026-12-01"
+        end: "2026-12-08"
   - category: sale
-    name: "販売アイテム名"
-    start: "2026-12-01"
-    end: "2026-12-08"
+    type: limited_package
+    title: "限定パッケージ販売のお知らせ"
+    name: "限定パッケージ"
+    url: "https://example.com/package"
+    published_on: "2026-12-01"
+    collections:
+      - limited_packages
+    periods:
+      - start: "2026-12-01"
+        end: "2026-12-08"
 ```
 
-終了日は開始日と同日またはそれ以降にしてください。
+`collections` に `crowpass` または `limited_packages` を設定すると、対応する履歴ページにも表示されます。CROW PASSの履歴には `edition` を `YYYY-MM` 形式で、限定パッケージの履歴には告知日を `published_on` に `YYYY-MM-DD` 形式で設定してください。スケジュールの終了日は開始日と同日またはそれ以降にしてください。イベント、販売の順に分け、それぞれ終了日の早い順に、端末の現在日時を基準に過去3日から7日先まで（今日を含む11日間）の曜日付きタイムラインに表示します。予定期間がないお知らせはスケジュールには表示されません。
 
 クーポンを追加・更新する場合は、[data/coupons.yaml](data/coupons.yaml) を編集してください。`name` と `items` を設定し、`code` と `target` は必要な場合だけ記載します。コードを省略すると「クーポンボックスで配布」と表示されます。有効期限は表示用の `expiration.display` と期限判定用の `expiration.at` を設定し、期限情報自体がない場合は `expiration` を省略します。報酬アイテムの `name`、`quantity`、`deletion_date` は未設定の項目が空欄で表示されます。
 

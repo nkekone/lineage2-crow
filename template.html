@@ -597,6 +597,19 @@ main {
   letter-spacing: 0.5px;
 }
 
+.limited-package-month-badge {
+  display: inline-flex;
+  align-items: center;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: bold;
+  padding: 5px 14px;
+  border-radius: 20px;
+  box-shadow: 0 2px 4px rgba(44, 62, 80, 0.15);
+  letter-spacing: 0.5px;
+}
+
 .timeline-year-line {
   flex-grow: 1;
   height: 1px;
@@ -639,7 +652,8 @@ main {
   z-index: 1;
 }
 
-.timeline-month {
+.timeline-month,
+.limited-package-day {
   background: #fff;
   border: 2px solid var(--accent-color);
   color: var(--primary-color);
@@ -1450,10 +1464,12 @@ footer {
     left: -52px;
     width: 42px;
   }
-  .timeline-month {
+  .timeline-month,
+  .limited-package-day {
     font-size: 0.72rem;
     padding: 1px 5px;
   }
+
   .timeline-card {
     padding: 10px 12px;
   }
@@ -1539,9 +1555,9 @@ footer {
         <li>
           <span class="menu-category">課金</span>
           <ul class="menu-sublist">
-            <li><a href="#limited_packages" data-page="limited_packages">限定パッケージ</a></li>
             <li><a href="#crowpass" data-page="crowpass">CROWPASS</a></li>
             <li><a href="#weekly_monthly" data-page="weekly_monthly">ウィークリーマンスリーパッケージ</a></li>
+            <li><a href="#limited_packages" data-page="limited_packages">限定パッケージ</a></li>
           </ul>
         </li>
       </ul>

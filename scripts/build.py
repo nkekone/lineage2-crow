@@ -293,7 +293,7 @@ def render_limited_packages():
     )
 
     parts = []
-    current_year = None
+    current_month = None
     for index, entry in enumerate(entries):
         entry_label = f'limited_packages[{index}]'
         if not isinstance(entry, dict):
@@ -301,7 +301,7 @@ def render_limited_packages():
 
         title = entry.get('title')
         url = entry.get('url')
-        sale_date = entry.get('date')
+        notice_date = entry.get('date')
         if not isinstance(title, str) or not title.strip():
             raise ValueError(f'{entry_label}.title must be non-empty')
         if not isinstance(url, str) or not url.strip():
@@ -309,16 +309,18 @@ def render_limited_packages():
         parsed_url = urlsplit(url)
         if parsed_url.scheme not in {'http', 'https'} or not parsed_url.netloc:
             raise ValueError(f'{entry_label}.url must be a valid HTTP(S) URL')
-        sale_date = parse_schedule_date(sale_date, 'date', entry_label)
+        notice_date = parse_schedule_date(notice_date, 'date', entry_label)
 
-        if sale_date.year != current_year:
-            if current_year is not None:
+        month_key = (notice_date.year, notice_date.month)
+        if month_key != current_month:
+            if current_month is not None:
                 parts.append('</div></div>')
-            current_year = sale_date.year
+            current_month = month_key
             parts.append('<div class="timeline-year-group">')
             parts.append('<div class="timeline-year-header">')
             parts.append(
-                f'<span class="timeline-year-badge">{current_year}年</span>'
+                '<span class="limited-package-month-badge">'
+                f'{notice_date.year}年{notice_date.month}月</span>'
                 '<div class="timeline-year-line"></div>'
             )
             parts.append('</div><div class="timeline-list">')
@@ -326,8 +328,8 @@ def render_limited_packages():
         parts.append('<div class="timeline-item">')
         parts.append(
             '<div class="timeline-node">'
-            f'<span class="timeline-month">{sale_date.month}月'
-            f'{sale_date.day}日</span></div>'
+            f'<span class="limited-package-day">{notice_date.day}日</span>'
+            '</div>'
         )
         parts.append('<div class="timeline-content">')
         parts.append(
@@ -340,7 +342,7 @@ def render_limited_packages():
             '</a></div></div>'
         )
 
-    if current_year is not None:
+    if current_month is not None:
         parts.append('</div></div>')
     return '\n'.join(parts)
 

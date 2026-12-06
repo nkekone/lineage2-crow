@@ -26,6 +26,7 @@ PAGE_ORDER = [
     'invasion',
     'boss',
     'dimension_boss',
+    'limited_packages',
     'crowpass',
     'weekly_monthly',
     'accessories'
@@ -268,6 +269,79 @@ def render_crowpass():
         parts.append('</div>')
         parts.append('</div>')
 
+    return '\n'.join(parts)
+
+
+def render_limited_packages():
+    yaml_file = DATA_DIR / 'limited_packages.yaml'
+    if not yaml_file.is_file():
+        raise FileNotFoundError(f'{yaml_file} not found')
+
+    with yaml_file.open('r', encoding='utf-8') as file:
+        entries = yaml.safe_load(file) or []
+    if not isinstance(entries, list):
+        raise ValueError('limited_packages.yaml must contain a list')
+
+    link_icon = (
+        '<svg width="15" height="15" viewBox="0 0 24 24" '
+        'fill="none" stroke="currentColor" stroke-width="2.2" '
+        'stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 '
+        '0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9">'
+        '</polyline><line x1="10" y1="14" x2="21" y2="3"></line>'
+        '</svg>'
+    )
+
+    parts = []
+    current_year = None
+    for index, entry in enumerate(entries):
+        entry_label = f'limited_packages[{index}]'
+        if not isinstance(entry, dict):
+            raise ValueError(f'{entry_label} must be a mapping')
+
+        title = entry.get('title')
+        url = entry.get('url')
+        sale_date = entry.get('date')
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError(f'{entry_label}.title must be non-empty')
+        if not isinstance(url, str) or not url.strip():
+            raise ValueError(f'{entry_label}.url must be non-empty')
+        parsed_url = urlsplit(url)
+        if parsed_url.scheme not in {'http', 'https'} or not parsed_url.netloc:
+            raise ValueError(f'{entry_label}.url must be a valid HTTP(S) URL')
+        sale_date = parse_schedule_date(sale_date, 'date', entry_label)
+
+        if sale_date.year != current_year:
+            if current_year is not None:
+                parts.append('</div></div>')
+            current_year = sale_date.year
+            parts.append('<div class="timeline-year-group">')
+            parts.append('<div class="timeline-year-header">')
+            parts.append(
+                f'<span class="timeline-year-badge">{current_year}年</span>'
+                '<div class="timeline-year-line"></div>'
+            )
+            parts.append('</div><div class="timeline-list">')
+
+        parts.append('<div class="timeline-item">')
+        parts.append(
+            '<div class="timeline-node">'
+            f'<span class="timeline-month">{sale_date.month}月'
+            f'{sale_date.day}日</span></div>'
+        )
+        parts.append('<div class="timeline-content">')
+        parts.append(
+            f'<a href="{escape(url, quote=True)}" target="_blank" '
+            'rel="noopener noreferrer" class="timeline-card">'
+            '<div class="timeline-card-main">'
+            f'<span class="timeline-title">{escape(title)}</span>'
+            '</div>'
+            f'<span class="timeline-link-icon" aria-hidden="true">{link_icon}</span>'
+            '</a></div></div>'
+        )
+
+    if current_year is not None:
+        parts.append('</div></div>')
     return '\n'.join(parts)
 
 
@@ -595,6 +669,8 @@ def build():
             html_content = f'{html_content}\n{render_schedule()}'
         elif page_id == 'crowpass':
             html_content = f'{html_content}\n{render_crowpass()}'
+        elif page_id == 'limited_packages':
+            html_content = f'{html_content}\n{render_limited_packages()}'
         elif page_id == 'accessories':
             html_content = f'{html_content}\n{render_accessories()}'
         elif page_id == 'faq':

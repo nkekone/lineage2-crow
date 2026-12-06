@@ -47,7 +47,25 @@ lineage2-crow/
 
 イベントや販売のお知らせは [data/notices.yaml](data/notices.yaml) に登録します。1件のお知らせに公式タイトルとURLを記録し、必要な場合は `periods` にスケジュール期間を追加します。同じお知らせに複数の開催期間がある場合も、1件のレコード内に複数の期間を設定できます。スケジュール表示名を公式タイトルと変える場合は `name`、期間ごとに表示名が違う場合は各期間の `name` を指定します。
 
-`category` はスケジュール表示上の大分類（`event` または `sale`）、`type` は内容の分類（例: `standard_event`、`purchase_bonus`、`crowpass`、`limited_package`）です。イベントには `payment` を設定し、`free`（購入不要）、`optional_purchase`（購入は任意）、`purchase_required`（購入必須）、`unreviewed`（未確認）で購入条件を区別します。販売期間や掲載日が不明な履歴レコードは、分かる項目だけ登録してください。
+### 項目一覧
+
+| 項目 | 必須 | 設定内容 |
+| --- | --- | --- |
+| `category` | 必須 | スケジュール上の大分類。`event`（イベント）または `sale`（販売）。 |
+| `type` | 必須 | 内容の分類。`event` の場合は `standard_event` または `purchase_bonus`。`sale` の場合は `crowpass`、`limited_package`、`season_pass`、`other_sale`。 |
+| `payment` | イベントでは必須 | 購入条件の分類。`free`（購入不要）、`optional_purchase`（購入は任意）、`purchase_required`（購入必須）、`unreviewed`（未確認）。現在はデータ上の分類で、ページ表示には影響しません。 |
+| `title` | 必須 | 公式お知らせのタイトル。 |
+| `name` | 任意 | スケジュール表示用の名前。省略時は `title` を使います。 |
+| `url` | 任意 | 公式お知らせのURL。履歴ページにも載せる場合は必須です。 |
+| `periods` | 任意 | スケジュール期間のリスト。省略するとスケジュールには表示しません。同じお知らせに期間が複数ある場合は、ここに複数登録します。 |
+| `periods[].name` | 任意 | その期間だけに使う表示名。`name` より優先し、省略時はレコードの `name`、さらに省略時は `title` を使います。 |
+| `periods[].start` / `periods[].end` | 期間ごとに必須 | 開始日と終了日。`YYYY-MM-DD` 形式で、終了日は開始日以降にします。終了日もスケジュール表示に含みます。 |
+| `published_on` | 限定パッケージ履歴では必須 | お知らせの掲載日。`YYYY-MM-DD` 形式です。販売期間とは別の日付です。 |
+| `edition` | CROW PASS履歴では必須 | CROW PASSの対象月。`YYYY-MM` 形式です。 |
+| `collections` | 任意 | 履歴ページへの掲載先リスト。`crowpass` または `limited_packages` を指定します。 |
+| `notes` | 任意 | CROW PASSのお知らせに追加リンクを載せる場合のリスト。各項目に `title` と `url` を設定します。 |
+
+`type` は分類用の情報で、履歴ページへの掲載先は `collections` で指定します。販売期間や掲載日が不明な履歴レコードは、分かる項目だけ登録できます。
 
 ```yaml
 notices:

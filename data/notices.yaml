@@ -2,6 +2,17 @@ notices:
   - category: event
     type: standard_event
     payment: unreviewed
+    title: "イベント「ゴールデンクリスマス」開催のお知らせ"
+    name: "ゴールデンクリスマス"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/20261223gk"
+    periods:
+      - name: "ゴールデンクリスマス"
+        start: "2026-12-23"
+        end: "2027-01-13"
+
+  - category: event
+    type: standard_event
+    payment: unreviewed
     title: "新規特殊製作「成長の祝福&染料」追加のお知らせ"
     name: "成長の祝福&染料"
     url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261216E_craft"

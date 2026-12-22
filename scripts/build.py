@@ -14,7 +14,7 @@ TEMPLATE_FILE = ROOT_DIR / 'template.html'
 OUTPUT_DIR = ROOT_DIR / 'dist'
 OUTPUT_FILE = OUTPUT_DIR / 'index.html'
 STATIC_DIRS = ['assets']
-STATIC_FILES = ['sitemap.xml']
+STATIC_FILES = ['robots.txt', 'sitemap.xml']
 DATA_DIR = ROOT_DIR / 'data'
 ITEM_NAME_QUALIFIERS = re.compile(r'\((?:期間限定|期間制)\)|\[刻印\]')
 

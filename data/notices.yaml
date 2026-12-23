@@ -11,17 +11,6 @@ notices:
       - start: "2026-12-23"
         end: "2027-01-06"
 
-  - category: event
-    type: standard_event
-    payment: unreviewed
-    title: "「ウィンターギフトクーポン」プレゼントのお知らせ"
-    name: "ウィンターギフトクーポン"
-    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261223wg"
-    periods:
-      - name: "ウィンターギフトクーポン"
-        start: "2026-12-23"
-        end: "2027-01-13"
-
   - category: sale
     type: other_sale
     title: "L2ストア「ペリオンの宝箱」追加のお知らせ"

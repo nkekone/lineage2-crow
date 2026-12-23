@@ -1,4 +1,48 @@
 notices:
+  - category: sale
+    type: limited_package
+    title: "「ホリデースペシャルパッケージ」販売のお知らせ"
+    name: "ホリデースペシャルパッケージ"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261223holi"
+    published_on: "2026-12-23"
+    collections:
+      - limited_packages
+    periods:
+      - start: "2026-12-23"
+        end: "2027-01-06"
+
+  - category: event
+    type: standard_event
+    payment: unreviewed
+    title: "「ウィンターギフトクーポン」プレゼントのお知らせ"
+    name: "ウィンターギフトクーポン"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261223wg"
+    periods:
+      - name: "ウィンターギフトクーポン"
+        start: "2026-12-23"
+        end: "2027-01-13"
+
+  - category: sale
+    type: other_sale
+    title: "L2ストア「ペリオンの宝箱」追加のお知らせ"
+    name: "ペリオンの宝箱"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261223e_perion"
+    published_on: "2026-12-23"
+    periods:
+      - start: "2026-12-23"
+        end: "2027-01-13"
+
+  - category: event
+    type: standard_event
+    payment: unreviewed
+    title: "イベント「出席チェック」開催のお知らせ"
+    name: "出席チェック"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261223e_login"
+    periods:
+      - name: "出席チェック"
+        start: "2026-12-23"
+        end: "2027-01-20"
+
   - category: event
     type: standard_event
     payment: unreviewed

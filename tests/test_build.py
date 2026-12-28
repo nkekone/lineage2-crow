@@ -1,0 +1,45 @@
+import unittest
+
+from scripts.build import validate_accessories
+
+
+def accessory_data():
+    return [{
+        'id': 'acc-example',
+        'name': 'テストリング',
+        'category': 'ring',
+        'stats': [{
+            'name': '魔法抵抗力',
+            'values': {'+0': '73'},
+        }],
+    }]
+
+
+class ValidateAccessoriesTests(unittest.TestCase):
+    def test_accepts_valid_accessory(self):
+        validate_accessories(accessory_data())
+
+    def test_rejects_duplicate_ids(self):
+        accessories = accessory_data()
+        accessories.append(accessory_data()[0])
+
+        with self.assertRaisesRegex(ValueError, 'duplicates acc-example'):
+            validate_accessories(accessories)
+
+    def test_rejects_unsupported_category(self):
+        accessories = accessory_data()
+        accessories[0]['category'] = 'weapon'
+
+        with self.assertRaisesRegex(ValueError, 'category'):
+            validate_accessories(accessories)
+
+    def test_rejects_unsupported_enchantment(self):
+        accessories = accessory_data()
+        accessories[0]['stats'][0]['values']['+7'] = '100'
+
+        with self.assertRaisesRegex(ValueError, 'unsupported enchantment'):
+            validate_accessories(accessories)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -45,6 +45,69 @@ def normalize_item_name(name):
     return ITEM_NAME_QUALIFIERS.sub('', name).strip()
 
 
+def validate_accessories(accessories):
+    if not isinstance(accessories, list):
+        raise ValueError('accessories.yaml must contain a list')
+
+    seen_ids = set()
+    for index, accessory in enumerate(accessories):
+        label = f'accessories[{index}]'
+        if not isinstance(accessory, dict):
+            raise ValueError(f'{label} must be a mapping')
+
+        accessory_id = accessory.get('id')
+        if (
+            not isinstance(accessory_id, str)
+            or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', accessory_id)
+        ):
+            raise ValueError(
+                f'{label}.id must use lowercase letters, numbers, and hyphens'
+            )
+        if accessory_id in seen_ids:
+            raise ValueError(f'{label}.id duplicates {accessory_id}')
+        seen_ids.add(accessory_id)
+
+        name = accessory.get('name')
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f'{label}.name must be non-empty')
+
+        category = accessory.get('category')
+        if not isinstance(category, str) or category not in CATEGORY_LABELS:
+            raise ValueError(
+                f'{label}.category must be one of: '
+                f'{", ".join(sorted(CATEGORY_LABELS))}'
+            )
+
+        stats = accessory.get('stats')
+        if not isinstance(stats, list) or not stats:
+            raise ValueError(f'{label}.stats must be a non-empty list')
+
+        for stat_index, stat in enumerate(stats):
+            stat_label = f'{label}.stats[{stat_index}]'
+            if not isinstance(stat, dict):
+                raise ValueError(f'{stat_label} must be a mapping')
+
+            stat_name = stat.get('name')
+            if not isinstance(stat_name, str) or not stat_name.strip():
+                raise ValueError(f'{stat_label}.name must be non-empty')
+
+            values = stat.get('values')
+            if not isinstance(values, dict) or not values:
+                raise ValueError(f'{stat_label}.values must be a non-empty mapping')
+
+            for enchantment, value in values.items():
+                if enchantment not in ENCHANTMENT_LABELS:
+                    raise ValueError(
+                        f'{stat_label}.values has unsupported enchantment '
+                        f'{enchantment!r}'
+                    )
+                if not isinstance(value, str) or not value.strip():
+                    raise ValueError(
+                        f'{stat_label}.values[{enchantment!r}] '
+                        'must be a non-empty string'
+                    )
+
+
 def render_class_tree():
     yaml_file = DATA_DIR / 'class_tree.yaml'
     if not yaml_file.is_file():
@@ -323,7 +386,8 @@ def render_accessories():
         raise FileNotFoundError(f'{yaml_file} not found')
 
     with yaml_file.open('r', encoding='utf-8') as file:
-        accessories = yaml.safe_load(file) or []
+        accessories = yaml.safe_load(file)
+    validate_accessories(accessories)
 
     counts = {
         'all': len(accessories),

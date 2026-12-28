@@ -29,7 +29,8 @@ PAGE_ORDER = [
     'limited_packages',
     'crowpass',
     'weekly_monthly',
-    'accessories'
+    'accessories',
+    'class_tree'
     ]
 
 ENCHANTMENT_LABELS = [f'+{level}' for level in range(7)]
@@ -42,6 +43,102 @@ CATEGORY_LABELS = {
 
 def normalize_item_name(name):
     return ITEM_NAME_QUALIFIERS.sub('', name).strip()
+
+
+def render_class_tree():
+    yaml_file = DATA_DIR / 'class_tree.yaml'
+    if not yaml_file.is_file():
+        raise FileNotFoundError(f'{yaml_file} not found')
+
+    with yaml_file.open('r', encoding='utf-8') as file:
+        entries = yaml.safe_load(file) or []
+    if not isinstance(entries, list):
+        raise ValueError('class_tree.yaml must contain a list')
+
+    races = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError('class_tree.yaml entries must be mappings')
+        race = entry.get('race')
+        if not isinstance(race, str) or not race.strip():
+            raise ValueError('class_tree.yaml race must be non-empty')
+        if race not in races:
+            races.append(race)
+
+    race_buttons = ['<div class="class-tree-filter" aria-label="種族フィルター">']
+    race_buttons.append(
+        '<button type="button" class="class-tree-filter-btn is-active" '
+        'data-class-race="all">すべて</button>'
+    )
+    for race in races:
+        race_buttons.append(
+            '<button type="button" class="class-tree-filter-btn" '
+            f'data-class-race="{escape(race, quote=True)}">'
+            f'{escape(race)}</button>'
+        )
+    race_buttons.append('</div>')
+
+    parts = race_buttons
+    parts.append('<div class="class-tree-table-wrap">')
+    parts.append('<table class="class-tree-table">')
+    parts.append(
+        '<thead><tr>'
+        '<th class="class-tree-race-col">種族</th>'
+        '<th class="class-tree-gender-col">性別</th>'
+        '<th>初期職</th>'
+        '<th>1次職 LV20</th>'
+        '<th>2次職 LV40</th>'
+        '<th>3次職 LV76</th>'
+        '</tr></thead><tbody>'
+    )
+
+    for index, entry in enumerate(entries):
+        race = str(entry.get('race') or '')
+        gender = str(entry.get('gender') or '')
+        columns = (
+            str(entry.get('initial') or ''),
+            str(entry.get('lv20') or ''),
+            str(entry.get('lv40') or ''),
+            str(entry.get('lv76') or ''),
+        )
+        show_race = (
+            index == 0 or race != str(entries[index - 1].get('race') or '')
+        )
+        show_gender = (
+            show_race
+            or gender != str(entries[index - 1].get('gender') or '')
+        )
+
+        row_attrs = f'data-class-race="{escape(race, quote=True)}"'
+        parts.append(f'<tr {row_attrs}>')
+        if show_race:
+            race_count = sum(
+                str(item.get('race') or '') == race
+                for item in entries
+            )
+            parts.append(
+                f'<td class="class-tree-race" rowspan="{race_count}">'
+                f'{escape(race)}</td>'
+            )
+        if show_gender:
+            gender_count = 0
+            for item in entries[index:]:
+                if str(item.get('race') or '') != race:
+                    break
+                if str(item.get('gender') or '') == gender:
+                    gender_count += 1
+                else:
+                    break
+            parts.append(
+                f'<td class="class-tree-gender" rowspan="{gender_count}">'
+                f'{escape(gender)}</td>'
+            )
+        for value in columns:
+            parts.append(f'<td>{escape(value)}</td>')
+        parts.append('</tr>')
+
+    parts.append('</tbody></table></div>')
+    return '\n'.join(parts)
 
 
 def load_notices():
@@ -799,6 +896,8 @@ def build():
             html_content = f'{html_content}\n{render_limited_packages()}'
         elif page_id == 'accessories':
             html_content = f'{html_content}\n{render_accessories()}'
+        elif page_id == 'class_tree':
+            html_content = f'{html_content}\n{render_class_tree()}'
         elif page_id == 'faq':
             html_content = render_faq(html_content)
 

@@ -950,6 +950,96 @@ main {
 }
 
 /* レアアクセサリー用のスタイル */
+/* クラスツリー用のスタイル */
+.class-tree-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.class-tree-filter-btn {
+  background: #fff;
+  border: 1px solid var(--border-color);
+  color: #475569;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.class-tree-filter-btn:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.class-tree-filter-btn.is-active {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #fff;
+  box-shadow: 0 2px 4px rgba(44, 62, 80, 0.15);
+}
+
+.class-tree-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.class-tree-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  margin: 0;
+  table-layout: fixed;
+}
+
+.class-tree-table th,
+.class-tree-table td {
+  border: 1px solid var(--border-color);
+  padding: 7px 8px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.class-tree-table th {
+  background: var(--primary-color);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.class-tree-table tr:nth-child(even) {
+  background: var(--bg-color);
+}
+
+.class-tree-table tr:hover {
+  background: #eef6fc;
+}
+
+.class-tree-race {
+  font-weight: 700;
+  color: var(--primary-color);
+  background: #fff;
+  width: 92px;
+}
+
+.class-tree-gender {
+  color: #475569;
+  background: #fff;
+  width: 54px;
+}
+
+.class-tree-table tr.is-hidden {
+  display: none;
+}
+
 .accessory-nav {
   display: flex;
   flex-wrap: wrap;
@@ -1550,6 +1640,7 @@ footer {
           <span class="menu-category">アイテム</span>
           <ul class="menu-sublist">
             <li><a href="#accessories" data-page="accessories">レアアクセサリー</a></li>
+            <li><a href="#class_tree" data-page="class_tree">クラスツリー</a></li>
           </ul>
         </li>
         <li>
@@ -1588,6 +1679,7 @@ footer {
     crowpass: document.getElementById('page-crowpass'),
     weekly_monthly: document.getElementById('page-weekly_monthly'),
     accessories: document.getElementById('page-accessories'),
+    class_tree: document.getElementById('page-class_tree'),
     boss: document.getElementById('page-boss'),
     dimension_boss: document.getElementById('page-dimension_boss')
   };
@@ -2059,6 +2151,22 @@ footer {
         } else {
           card.classList.add('is-hidden');
         }
+      });
+    });
+  });
+
+  var classTreeFilterBtns = document.querySelectorAll('.class-tree-filter-btn');
+  classTreeFilterBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      classTreeFilterBtns.forEach(function (b) {
+        b.classList.remove('is-active');
+      });
+      btn.classList.add('is-active');
+      var race = btn.getAttribute('data-class-race');
+      document.querySelectorAll('.class-tree-table tbody tr').forEach(function (row) {
+        var shouldShow = race === 'all'
+          || row.getAttribute('data-class-race') === race;
+        row.classList.toggle('is-hidden', !shouldShow);
       });
     });
   });

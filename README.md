@@ -8,7 +8,8 @@ lineage2-crow/
 │   ├── coupons.yaml        # クーポン情報と報酬
 │   ├── notices.yaml        # お知らせ・スケジュール・履歴ページの元データ
 │   ├── items.yaml          # アイテムの説明
-│   └── accessories.yaml    # レアアクセサリーの構造化データ
+│   ├── accessories.yaml    # レアアクセサリーの構造化データ
+│   └── class_tree.yaml     # クラスツリーの構造化データ
 ├── pages/                  # ページ原稿 (Markdown)
 │   ├── home.md
 │   ├── schedule.md         # スケジュール
@@ -20,6 +21,7 @@ lineage2-crow/
 │   ├── crowpass.md
 │   ├── limited_packages.md # 限定パッケージ
 │   ├── weekly_monthly.md  # ウィークリーマンスリーパッケージ
+│   ├── class_tree.md       # クラスツリー
 │   └── accessories.md      # 説明文のみ。アクセサリー一覧は data/ で管理
 ├── scripts/
 │   └── build.py            # 公開ファイルを生成するビルドスクリプト

@@ -40,6 +40,15 @@ ACCESSORY_TYPE_LABELS = {
     'earring': ('🦻 イヤリング', 'badge-earring'),
     'necklace': ('📿 ネックレス', 'badge-necklace'),
 }
+COMBINED_ACCESSORY_STAT_NAMES = {
+    '攻撃力/魔力',
+    '攻撃力 / 魔力',
+    '防御力/魔法抵抗力',
+    '防御力 / 魔法抵抗力',
+}
+COMBINED_ATTACK_RESISTANCE_PATTERN = re.compile(
+    r'(?:攻撃|攻撃確率)\s*(?:/|および)\s*攻撃耐性'
+)
 
 
 def normalize_item_name(name):
@@ -89,37 +98,80 @@ def validate_accessories(accessories):
             )
 
         stats = accessory.get('stats')
-        if not isinstance(stats, list) or not stats:
-            raise ValueError(f'{label}.stats must be a non-empty list')
+        if (
+            not isinstance(stats, list)
+            or len(stats) != 1
+            or not isinstance(stats[0], dict)
+            or stats[0].get('name') != '魔法抵抗力'
+        ):
+            raise ValueError(
+                f'{label}.stats must contain only the base 魔法抵抗力'
+            )
 
-        for stat_index, stat in enumerate(stats):
-            stat_label = f'{label}.stats[{stat_index}]'
-            if not isinstance(stat, dict):
-                raise ValueError(f'{stat_label} must be a mapping')
+        enchantment_stats = accessory.get('enchantment_stats')
+        if not isinstance(enchantment_stats, list) or not enchantment_stats:
+            raise ValueError(
+                f'{label}.enchantment_stats must be a non-empty list'
+            )
 
-            stat_name = stat.get('name')
-            if not isinstance(stat_name, str) or not stat_name.strip():
-                raise ValueError(f'{stat_label}.name must be non-empty')
-            if stat_name == '特殊効果':
-                raise ValueError(
-                    f'{stat_label} must use special_effects instead'
-                )
+        for group_name, stat_group in (
+            ('stats', stats),
+            ('enchantment_stats', enchantment_stats),
+        ):
+            for stat_index, stat in enumerate(stat_group):
+                stat_label = f'{label}.{group_name}[{stat_index}]'
+                if not isinstance(stat, dict):
+                    raise ValueError(f'{stat_label} must be a mapping')
 
-            values = stat.get('values')
-            if not isinstance(values, dict) or not values:
-                raise ValueError(f'{stat_label}.values must be a non-empty mapping')
-
-            for enchantment, value in values.items():
-                if enchantment not in ENCHANTMENT_LABELS:
+                stat_name = stat.get('name')
+                if not isinstance(stat_name, str) or not stat_name.strip():
+                    raise ValueError(f'{stat_label}.name must be non-empty')
+                if (
+                    stat_name in COMBINED_ACCESSORY_STAT_NAMES
+                    or COMBINED_ATTACK_RESISTANCE_PATTERN.search(stat_name)
+                ):
                     raise ValueError(
-                        f'{stat_label}.values has unsupported enchantment '
-                        f'{enchantment!r}'
+                        f'{stat_label}.name must be split into separate stats'
                     )
-                if not isinstance(value, str) or not value.strip():
+                if stat_name.endswith('攻撃確率'):
                     raise ValueError(
-                        f'{stat_label}.values[{enchantment!r}] '
-                        'must be a non-empty string'
+                        f'{stat_label}.name must omit "確率" from attack stats'
                     )
+                if stat_name.endswith('（エンチャント効果）'):
+                    raise ValueError(
+                        f'{stat_label}.name must not include the '
+                        'enchantment category'
+                    )
+                if stat_name == '特殊効果':
+                    raise ValueError(
+                        f'{stat_label} must use special_effects instead'
+                    )
+
+                values = stat.get('values')
+                if not isinstance(values, dict) or not values:
+                    raise ValueError(
+                        f'{stat_label}.values must be a non-empty mapping'
+                    )
+
+                for enchantment, value in values.items():
+                    if enchantment not in ENCHANTMENT_LABELS:
+                        raise ValueError(
+                            f'{stat_label}.values has unsupported enchantment '
+                            f'{enchantment!r}'
+                        )
+                    if not isinstance(value, str) or not value.strip():
+                        raise ValueError(
+                            f'{stat_label}.values[{enchantment!r}] '
+                            'must be a non-empty string'
+                        )
+                    if (
+                        group_name == 'enchantment_stats'
+                        and re.fullmatch(r'\d+(?:\.\d+)?%?', value)
+                    ):
+                        raise ValueError(
+                            f'{stat_label}.values[{enchantment!r}] must prefix '
+                            'positive values with "+"'
+                        )
 
         special_effects = accessory.get('special_effects', [])
         if not isinstance(special_effects, list):
@@ -495,20 +547,29 @@ def render_accessories():
             )
         parts.append('</tr></thead><tbody>')
 
-        for stat in accessory['stats']:
-            stat_name = escape(str(stat['name']))
-            values = stat.get('values') or {}
-            parts.append('<tr>')
-            parts.append(f'<td class="cell-name">{stat_name}</td>')
-            for enchantment in ENCHANTMENT_LABELS:
-                value = values.get(enchantment)
-                if value is None:
-                    parts.append('<td class="cell-empty">-</td>')
-                else:
-                    parts.append(
-                        f'<td class="cell-val">{escape(str(value))}</td>'
-                    )
-            parts.append('</tr>')
+        for group_label, stat_group in (
+            ('装備自体のステータス', accessory['stats']),
+            ('エンチャント効果', accessory['enchantment_stats']),
+        ):
+            parts.append(
+                '<tr class="stat-group-row">'
+                f'<th colspan="{len(ENCHANTMENT_LABELS) + 1}">'
+                f'{escape(group_label)}</th></tr>'
+            )
+            for stat in stat_group:
+                stat_name = escape(str(stat['name']))
+                values = stat.get('values') or {}
+                parts.append('<tr>')
+                parts.append(f'<td class="cell-name">{stat_name}</td>')
+                for enchantment in ENCHANTMENT_LABELS:
+                    value = values.get(enchantment)
+                    if value is None:
+                        parts.append('<td class="cell-empty">-</td>')
+                    else:
+                        parts.append(
+                            f'<td class="cell-val">{escape(str(value))}</td>'
+                        )
+                parts.append('</tr>')
 
         parts.append('</tbody></table>')
         parts.append('</div>')

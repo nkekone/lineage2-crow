@@ -101,7 +101,7 @@ notices:
 
 報酬アイテムの説明を表示する場合は、[data/items.yaml](data/items.yaml) にアイテム名と説明を追加してください。説明が登録されたアイテム名は、マウスオーバー、キーボードフォーカス、タップで説明を確認できます。`(期間限定)`、`(期間制)`、`[刻印]` の表記は説明を照合するときだけ無視し、クーポン表には元のアイテム名をそのまま表示します。
 
-レアアクセサリーを追加・更新する場合は、[data/accessories.yaml](data/accessories.yaml) の `id`、`name`、`category`、`type`、`stats` を編集してください。アクセサリーの `category` は `accessory`、部位は `type`（`ring`、`earring`、`necklace`）で指定します。強化値に表示する数値がない場合は、対応するキーを省略します。特殊効果は `stats` ではなく `special_effects` に記載し、同じ効果が複数の強化段階で有効なら `enchantments` に段階をまとめます。
+レアアクセサリーを追加・更新する場合は、[data/accessories.yaml](data/accessories.yaml) の `id`、`name`、`category`、`type`、`stats`、`enchantment_stats` を編集してください。アクセサリーの `category` は `accessory`、部位は `type`（`ring`、`earring`、`necklace`）で指定します。装備自体の魔法抵抗力は `stats`、それ以外の強化による項目は `enchantment_stats` に分けます。正の加算値は固定値・％を問わず `+` を付け、減少値は `-` を付けます。強化値に表示する数値がない場合は、対応するキーを省略します。特殊効果は `special_effects` に記載し、同じ効果が複数の強化段階で有効なら `enchantments` に段階をまとめます。攻撃確率の項目名は「○○攻撃」、対応する耐性は「○○攻撃耐性」として分けます。攻撃力と魔力、防御力と魔法抵抗力も別項目にします。
 
 ## Cloudflare Pages の設定
 

@@ -1442,12 +1442,46 @@ a.today-schedule-name:hover {
   color: #334155;
 }
 
-.accessory-table .special-effect-text {
-  display: block;
-  max-width: 180px;
-  margin: 0 auto;
-  white-space: normal;
-  overflow-wrap: anywhere;
+.accessory-special-effects {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e9d5ff;
+  border-radius: 6px;
+  background: #faf5ff;
+  color: #4c1d95;
+}
+
+.accessory-special-effects h3 {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  color: #6b21a8;
+}
+
+.accessory-special-effects ul {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.accessory-special-effects li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+}
+
+.special-effect-enchantments {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 #acc-frintezza .accessory-table td.cell-val {
@@ -1571,6 +1605,10 @@ footer {
     padding: 7px 10px;
     font-size: 0.8rem;
     flex-wrap: wrap;
+  }
+  .accessory-special-effects li {
+    flex-direction: column;
+    gap: 4px;
   }
 }
 

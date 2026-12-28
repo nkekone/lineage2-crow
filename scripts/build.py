@@ -100,6 +100,10 @@ def validate_accessories(accessories):
             stat_name = stat.get('name')
             if not isinstance(stat_name, str) or not stat_name.strip():
                 raise ValueError(f'{stat_label}.name must be non-empty')
+            if stat_name == '特殊効果':
+                raise ValueError(
+                    f'{stat_label} must use special_effects instead'
+                )
 
             values = stat.get('values')
             if not isinstance(values, dict) or not values:
@@ -116,6 +120,35 @@ def validate_accessories(accessories):
                         f'{stat_label}.values[{enchantment!r}] '
                         'must be a non-empty string'
                     )
+
+        special_effects = accessory.get('special_effects', [])
+        if not isinstance(special_effects, list):
+            raise ValueError(f'{label}.special_effects must be a list')
+        for effect_index, special_effect in enumerate(special_effects):
+            effect_label = f'{label}.special_effects[{effect_index}]'
+            if not isinstance(special_effect, dict):
+                raise ValueError(f'{effect_label} must be a mapping')
+
+            enchantments = special_effect.get('enchantments')
+            if not isinstance(enchantments, list) or not enchantments:
+                raise ValueError(
+                    f'{effect_label}.enchantments must be a non-empty list'
+                )
+            if any(
+                type(enchantment) is not int or enchantment not in range(7)
+                for enchantment in enchantments
+            ):
+                raise ValueError(
+                    f'{effect_label}.enchantments must be integers from 0 to 6'
+                )
+            if len(set(enchantments)) != len(enchantments):
+                raise ValueError(
+                    f'{effect_label}.enchantments must not contain duplicates'
+                )
+
+            effect_text = special_effect.get('effect')
+            if not isinstance(effect_text, str) or not effect_text.strip():
+                raise ValueError(f'{effect_label}.effect must be non-empty')
 
 
 def render_class_tree():
@@ -464,7 +497,6 @@ def render_accessories():
 
         for stat in accessory['stats']:
             stat_name = escape(str(stat['name']))
-            is_special_effect = stat['name'] == '特殊効果'
             values = stat.get('values') or {}
             parts.append('<tr>')
             parts.append(f'<td class="cell-name">{stat_name}</td>')
@@ -473,19 +505,30 @@ def render_accessories():
                 if value is None:
                     parts.append('<td class="cell-empty">-</td>')
                 else:
-                    safe_value = escape(str(value))
-                    if is_special_effect:
-                        safe_value = (
-                            f'<span class="special-effect-text">'
-                            f'{safe_value}</span>'
-                        )
                     parts.append(
-                        f'<td class="cell-val">{safe_value}</td>'
+                        f'<td class="cell-val">{escape(str(value))}</td>'
                     )
             parts.append('</tr>')
 
         parts.append('</tbody></table>')
         parts.append('</div>')
+        special_effects = accessory.get('special_effects') or []
+        if special_effects:
+            parts.append(
+                '<section class="accessory-special-effects" '
+                'aria-label="特殊効果">'
+            )
+            parts.append('<h3>特殊効果</h3><ul>')
+            for special_effect in special_effects:
+                enchantment_labels = '・'.join(
+                    f'+{level}' for level in special_effect['enchantments']
+                )
+                parts.append(
+                    '<li><span class="special-effect-enchantments">'
+                    f'{escape(enchantment_labels)}</span>'
+                    f'<span>{escape(special_effect["effect"])}</span></li>'
+                )
+            parts.append('</ul></section>')
         parts.append('</div>')
 
     return '\n'.join(parts)

@@ -13,6 +13,10 @@ def accessory_data():
             'name': '魔法抵抗力',
             'values': {'+0': '73'},
         }],
+        'special_effects': [{
+            'enchantments': [2, 3],
+            'effect': 'ダメージを反射',
+        }],
     }]
 
 
@@ -46,6 +50,23 @@ class ValidateAccessoriesTests(unittest.TestCase):
         accessories[0]['stats'][0]['values']['+7'] = '100'
 
         with self.assertRaisesRegex(ValueError, 'unsupported enchantment'):
+            validate_accessories(accessories)
+
+    def test_rejects_invalid_special_effect_enchantment(self):
+        accessories = accessory_data()
+        accessories[0]['special_effects'][0]['enchantments'] = [7]
+
+        with self.assertRaisesRegex(ValueError, 'integers from 0 to 6'):
+            validate_accessories(accessories)
+
+    def test_rejects_special_effect_in_stats(self):
+        accessories = accessory_data()
+        accessories[0]['stats'].append({
+            'name': '特殊効果',
+            'values': {'+2': 'ダメージを反射'},
+        })
+
+        with self.assertRaisesRegex(ValueError, 'must use special_effects'):
             validate_accessories(accessories)
 
 

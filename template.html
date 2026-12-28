@@ -2151,7 +2151,7 @@ footer {
       btn.classList.add('is-active');
       var filter = btn.getAttribute('data-filter');
       document.querySelectorAll('.accessory-item-card').forEach(function (card) {
-        if (filter === 'all' || card.getAttribute('data-category') === filter) {
+        if (filter === 'all' || card.getAttribute('data-type') === filter) {
           card.classList.remove('is-hidden');
         } else {
           card.classList.add('is-hidden');

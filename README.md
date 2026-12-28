@@ -101,7 +101,7 @@ notices:
 
 報酬アイテムの説明を表示する場合は、[data/items.yaml](data/items.yaml) にアイテム名と説明を追加してください。説明が登録されたアイテム名は、マウスオーバー、キーボードフォーカス、タップで説明を確認できます。`(期間限定)`、`(期間制)`、`[刻印]` の表記は説明を照合するときだけ無視し、クーポン表には元のアイテム名をそのまま表示します。
 
-レアアクセサリーを追加・更新する場合は、[data/accessories.yaml](data/accessories.yaml) の `id`、`name`、`category`、`stats` を編集してください。強化値に表示する数値がない場合は、対応するキーを省略します。
+レアアクセサリーを追加・更新する場合は、[data/accessories.yaml](data/accessories.yaml) の `id`、`name`、`category`、`type`、`stats` を編集してください。アクセサリーの `category` は `accessory`、部位は `type`（`ring`、`earring`、`necklace`）で指定します。強化値に表示する数値がない場合は、対応するキーを省略します。
 
 ## Cloudflare Pages の設定
 

@@ -7,7 +7,8 @@ def accessory_data():
     return [{
         'id': 'acc-example',
         'name': 'テストリング',
-        'category': 'ring',
+        'category': 'accessory',
+        'type': 'ring',
         'stats': [{
             'name': '魔法抵抗力',
             'values': {'+0': '73'},
@@ -30,7 +31,14 @@ class ValidateAccessoriesTests(unittest.TestCase):
         accessories = accessory_data()
         accessories[0]['category'] = 'weapon'
 
-        with self.assertRaisesRegex(ValueError, 'category'):
+        with self.assertRaisesRegex(ValueError, "category must be 'accessory'"):
+            validate_accessories(accessories)
+
+    def test_rejects_unsupported_type(self):
+        accessories = accessory_data()
+        accessories[0]['type'] = 'sword'
+
+        with self.assertRaisesRegex(ValueError, 'type must be one of'):
             validate_accessories(accessories)
 
     def test_rejects_unsupported_enchantment(self):

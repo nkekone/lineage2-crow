@@ -1,6 +1,7 @@
 - id: acc-qa
   name: "クイーンアント リング"
-  category: ring
+  category: accessory
+  type: ring
   stats:
     - name: "魔法抵抗力"
       values:
@@ -74,7 +75,8 @@
 
 - id: acc-baium
   name: "バイウム リング"
-  category: ring
+  category: accessory
+  type: ring
   stats:
     - name: "魔法抵抗力"
       values:
@@ -162,7 +164,8 @@
 
 - id: acc-core
   name: "コア リング"
-  category: ring
+  category: accessory
+  type: ring
   stats:
     - name: "魔法抵抗"
       values:
@@ -233,7 +236,8 @@
 
 - id: acc-aztaqan
   name: "アズタカン イヤリング"
-  category: earring
+  category: accessory
+  type: earring
   stats:
     - name: "魔法抵抗力"
       values:
@@ -285,7 +289,8 @@
 
 - id: acc-antharas
   name: "アンタラス イヤリング"
-  category: earring
+  category: accessory
+  type: earring
   stats:
     - name: "魔法抵抗力"
       values:
@@ -388,7 +393,8 @@
 
 - id: acc-orfen
   name: "オルフェン イヤリング"
-  category: earring
+  category: accessory
+  type: earring
   stats:
     - name: "魔法抵抗力"
       values:
@@ -456,7 +462,8 @@
 
 - id: acc-zaken
   name: "ザケン イヤリング"
-  category: earring
+  category: accessory
+  type: earring
   stats:
     - name: "魔法抵抗力"
       values:
@@ -524,7 +531,8 @@
 
 - id: acc-belion
   name: "ベリオン ネックレス"
-  category: necklace
+  category: accessory
+  type: necklace
   stats:
     - name: "魔法抵抗力"
       values:
@@ -597,7 +605,8 @@
 
 - id: acc-frintezza
   name: "フリンテッサ ネックレス"
-  category: necklace
+  category: accessory
+  type: necklace
   stats:
     - name: "魔法抵抗力"
       values:
@@ -656,7 +665,8 @@
 
 - id: acc-beleth
   name: "ベレスのリング"
-  category: ring
+  category: accessory
+  type: ring
   stats:
     - name: "魔法抵抗力"
       values:

@@ -34,7 +34,8 @@ PAGE_ORDER = [
     ]
 
 ENCHANTMENT_LABELS = [f'+{level}' for level in range(7)]
-CATEGORY_LABELS = {
+ACCESSORY_CATEGORY = 'accessory'
+ACCESSORY_TYPE_LABELS = {
     'ring': ('💍 リング', 'badge-ring'),
     'earring': ('🦻 イヤリング', 'badge-earring'),
     'necklace': ('📿 ネックレス', 'badge-necklace'),
@@ -72,10 +73,19 @@ def validate_accessories(accessories):
             raise ValueError(f'{label}.name must be non-empty')
 
         category = accessory.get('category')
-        if not isinstance(category, str) or category not in CATEGORY_LABELS:
+        if category != ACCESSORY_CATEGORY:
             raise ValueError(
-                f'{label}.category must be one of: '
-                f'{", ".join(sorted(CATEGORY_LABELS))}'
+                f'{label}.category must be {ACCESSORY_CATEGORY!r}'
+            )
+
+        accessory_type = accessory.get('type')
+        if (
+            not isinstance(accessory_type, str)
+            or accessory_type not in ACCESSORY_TYPE_LABELS
+        ):
+            raise ValueError(
+                f'{label}.type must be one of: '
+                f'{", ".join(sorted(ACCESSORY_TYPE_LABELS))}'
             )
 
         stats = accessory.get('stats')
@@ -389,19 +399,23 @@ def render_accessories():
         accessories = yaml.safe_load(file)
     validate_accessories(accessories)
 
-    counts = {
-        'all': len(accessories),
-        'ring': sum(item['category'] == 'ring' for item in accessories),
-        'earring': sum(item['category'] == 'earring' for item in accessories),
-        'necklace': sum(item['category'] == 'necklace' for item in accessories),
-    }
+    counts = {'all': len(accessories)}
+    counts.update({
+        accessory_type: sum(
+            item['type'] == accessory_type for item in accessories
+        )
+        for accessory_type in ACCESSORY_TYPE_LABELS
+    })
 
     parts = ['<div class="accessory-nav">']
     filters = [
         ('all', f'すべて ({counts["all"]})'),
-        ('ring', f'💍 リング ({counts["ring"]})'),
-        ('earring', f'🦻 イヤリング ({counts["earring"]})'),
-        ('necklace', f'📿 ネックレス ({counts["necklace"]})'),
+    ] + [
+        (
+            accessory_type,
+            f'{label} ({counts[accessory_type]})',
+        )
+        for accessory_type, (label, _) in ACCESSORY_TYPE_LABELS.items()
     ]
     for index, (category, label) in enumerate(filters):
         active = ' is-active' if index == 0 else ''
@@ -424,12 +438,12 @@ def render_accessories():
     for accessory in accessories:
         accessory_id = escape(str(accessory['id']), quote=True)
         name = escape(str(accessory['name']))
-        category = accessory['category']
-        badge_label, badge_class = CATEGORY_LABELS[category]
+        accessory_type = accessory['type']
+        badge_label, badge_class = ACCESSORY_TYPE_LABELS[accessory_type]
 
         parts.append(
             f'<div id="{accessory_id}" class="accessory-item-card" '
-            f'data-category="{category}">'
+            f'data-type="{accessory_type}">'
         )
         parts.append('<div class="accessory-header">')
         parts.append(f'<h2 class="accessory-name">{name}</h2>')

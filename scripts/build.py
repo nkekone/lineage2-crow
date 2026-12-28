@@ -548,14 +548,15 @@ def render_accessories():
         parts.append('</tr></thead><tbody>')
 
         for group_label, stat_group in (
-            ('装備自体のステータス', accessory['stats']),
+            (None, accessory['stats']),
             ('エンチャント効果', accessory['enchantment_stats']),
         ):
-            parts.append(
-                '<tr class="stat-group-row">'
-                f'<th colspan="{len(ENCHANTMENT_LABELS) + 1}">'
-                f'{escape(group_label)}</th></tr>'
-            )
+            if group_label:
+                parts.append(
+                    '<tr class="stat-group-row">'
+                    f'<th colspan="{len(ENCHANTMENT_LABELS) + 1}">'
+                    f'{escape(group_label)}</th></tr>'
+                )
             for stat in stat_group:
                 stat_name = escape(str(stat['name']))
                 values = stat.get('values') or {}

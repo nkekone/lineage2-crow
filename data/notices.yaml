@@ -1,6 +1,30 @@
 notices:
   - category: sale
     type: limited_package
+    title: "L2ストア「年末年始ブーストパッケージ」追加のお知らせ"
+    name: "年末年始ブーストパッケージ"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261230e_pack"
+    published_on: "2026-12-30"
+    collections:
+      - limited_packages
+    periods:
+      - start: "2026-12-30"
+        end: "2027-01-06"
+
+  - category: sale
+    type: crowpass
+    title: "「[1月]CROW PASS」販売のお知らせ"
+    name: "[1月]CROW PASS"
+    url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/2701crowpass"
+    edition: "2027-01"
+    collections:
+      - crowpass
+    periods:
+      - start: "2027-01-01"
+        end: "2027-01-26"
+
+  - category: sale
+    type: limited_package
     title: "「ホリデースペシャルパッケージ」販売のお知らせ"
     name: "ホリデースペシャルパッケージ"
     url: "https://lineage2.ncsoft.jp/news/news/lineage2/news/f26/261223holi"

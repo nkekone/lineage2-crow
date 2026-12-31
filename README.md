@@ -115,3 +115,12 @@ Cloudflare Pages でこの GitHub リポジトリを接続し、次のように�
 - **Build output directory:** `dist`
 
 `main` にプッシュすると Cloudflare Pages が自動でビルドと公開を行います。ビルド成果物を Git にコミットしないため、公開後に生成されたファイルを `git pull` する必要はありません。
+
+## 検証
+
+ソースを更新したら、リポジトリのルートで次を実行してください。
+
+- `python scripts/build.py`
+- `python -m unittest tests.test_build`
+
+データ検証に失敗した場合は、エラーに表示された `id`、項目名、日付形式を修正してください。

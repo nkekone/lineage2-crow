@@ -1,6 +1,11 @@
 import unittest
 
-from scripts.build import validate_accessories
+from scripts.build import (
+    PAGE_ORDER,
+    validate_accessories,
+    validate_class_tree,
+    validate_coupons,
+)
 
 
 def accessory_data():
@@ -140,6 +145,73 @@ class ValidateAccessoriesTests(unittest.TestCase):
             ValueError, 'must not include the enchantment category'
         ):
             validate_accessories(accessories)
+
+
+class ValidateCouponTests(unittest.TestCase):
+    def valid_coupon(self):
+        return [{
+            'id': 'coupon-example',
+            'name': 'テストクーポン',
+            'code': 'TESTCODE',
+            'expiration': {
+        'display': '2027年1月1日まで',
+        'at': '2027-01-01T23:59:59+09:00',
+            },
+            'items': [{
+        'name': 'テストアイテム',
+        'quantity': '1',
+            }],
+        }]
+
+    def test_accepts_valid_coupon(self):
+        validate_coupons(self.valid_coupon())
+
+    def test_rejects_duplicate_coupon_ids(self):
+        coupons = self.valid_coupon()
+        coupons.append(coupons[0].copy())
+        with self.assertRaisesRegex(ValueError, 'duplicates coupon-example'):
+            validate_coupons(coupons)
+
+    def test_rejects_invalid_expiration_datetime(self):
+        coupons = self.valid_coupon()
+        coupons[0]['expiration']['at'] = '2027/01/01'
+        with self.assertRaisesRegex(ValueError, 'ISO 8601'):
+            validate_coupons(coupons)
+
+    def test_rejects_missing_item_name(self):
+        coupons = self.valid_coupon()
+        coupons[0]['items'][0]['name'] = ''
+        with self.assertRaisesRegex(ValueError, 'items\\[0\\].name'):
+            validate_coupons(coupons)
+
+
+class ValidateClassTreeTests(unittest.TestCase):
+    def test_accepts_valid_class_tree_entry(self):
+        validate_class_tree([{
+            'race': 'ヒューマン',
+            'gender': '共通',
+            'initial': 'ファイター',
+            'lv20': 'ナイト',
+            'lv40': 'パラディン',
+            'lv76': 'フェニックスナイト',
+        }])
+
+    def test_rejects_missing_class_tree_field(self):
+        entries = [{
+            'race': 'ヒューマン',
+            'gender': '共通',
+            'initial': 'ファイター',
+            'lv20': 'ナイト',
+            'lv40': 'パラディン',
+            'lv76': '',
+        }]
+        with self.assertRaisesRegex(ValueError, 'lv76 must be non-empty'):
+            validate_class_tree(entries)
+
+
+class PageConfigurationTests(unittest.TestCase):
+    def test_page_order_has_unique_entries(self):
+        self.assertEqual(len(PAGE_ORDER), len(set(PAGE_ORDER)))
 
 
 if __name__ == '__main__':

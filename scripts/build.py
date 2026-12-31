@@ -1,6 +1,6 @@
 import re
 import shutil
-from datetime import date
+from datetime import date, datetime
 from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -18,20 +18,21 @@ STATIC_FILES = ['robots.txt', 'sitemap.xml']
 DATA_DIR = ROOT_DIR / 'data'
 ITEM_NAME_QUALIFIERS = re.compile(r'\((?:期間限定|期間制)\)|\[刻印\]')
 
-PAGE_ORDER = [
-    'home',
-    'schedule',
-    'coupon',
-    'faq',
-    'invasion',
-    'boss',
-    'dimension_boss',
-    'limited_packages',
-    'crowpass',
-    'weekly_monthly',
-    'accessories',
-    'class_tree'
-    ]
+PAGE_CONFIG = [
+    {'id': 'home', 'label': 'ホーム'},
+    {'id': 'coupon', 'label': 'クーポン'},
+    {'id': 'schedule', 'label': 'スケジュール'},
+    {'id': 'faq', 'label': 'よくある質問（Q&A）'},
+    {'id': 'invasion', 'label': 'モンスター侵攻', 'category': 'イベント'},
+    {'id': 'boss', 'label': 'ボス討伐戦', 'category': 'イベント'},
+    {'id': 'dimension_boss', 'label': '次元の扉 ボス討伐', 'category': 'イベント'},
+    {'id': 'accessories', 'label': 'レアアクセサリー', 'category': 'アイテム'},
+    {'id': 'class_tree', 'label': 'クラスツリー', 'category': 'クラス'},
+    {'id': 'crowpass', 'label': 'CROWPASS', 'category': '課金'},
+    {'id': 'weekly_monthly', 'label': 'ウィークリーマンスリーパッケージ', 'category': '課金'},
+    {'id': 'limited_packages', 'label': '限定パッケージ', 'category': '課金'},
+]
+PAGE_ORDER = [page['id'] for page in PAGE_CONFIG]
 
 ENCHANTMENT_LABELS = [f'+{level}' for level in range(7)]
 ACCESSORY_CATEGORY = 'accessory'
@@ -53,6 +54,75 @@ COMBINED_ATTACK_RESISTANCE_PATTERN = re.compile(
 
 def normalize_item_name(name):
     return ITEM_NAME_QUALIFIERS.sub('', name).strip()
+
+
+def validate_coupons(coupons):
+    if not isinstance(coupons, list):
+        raise ValueError('coupons.yaml must contain a list')
+
+    seen_ids = set()
+    for index, coupon in enumerate(coupons):
+        label = f'coupons[{index}]'
+        if not isinstance(coupon, dict):
+            raise ValueError(f'{label} must be a mapping')
+
+        coupon_id = coupon.get('id')
+        if not isinstance(coupon_id, str) or not coupon_id.strip():
+            raise ValueError(f'{label}.id must be non-empty')
+        if coupon_id in seen_ids:
+            raise ValueError(f'{label}.id duplicates {coupon_id}')
+        seen_ids.add(coupon_id)
+
+        if not isinstance(coupon.get('name'), str) or not coupon['name'].strip():
+            raise ValueError(f'{label}.name must be non-empty')
+
+        code = coupon.get('code')
+        if code is not None and (
+            not isinstance(code, str) or not code.strip()
+        ):
+            raise ValueError(f'{label}.code must be non-empty')
+
+        expiration = coupon.get('expiration')
+        if expiration is not None:
+            if not isinstance(expiration, dict):
+                raise ValueError(f'{label}.expiration must be a mapping')
+            expiration_at = expiration.get('at')
+            if not isinstance(expiration_at, str) or not expiration_at.strip():
+                raise ValueError(f'{label}.expiration.at must be non-empty')
+            try:
+                datetime.fromisoformat(expiration_at.replace('Z', '+00:00'))
+            except ValueError as error:
+                raise ValueError(
+                    f'{label}.expiration.at must be a valid ISO 8601 datetime'
+                ) from error
+            if not isinstance(expiration.get('display'), str) or not expiration['display'].strip():
+                raise ValueError(
+                    f'{label}.expiration.display must be non-empty'
+                )
+
+        items = coupon.get('items')
+        if not isinstance(items, list):
+            raise ValueError(f'{label}.items must be a list')
+        for item_index, item in enumerate(items):
+            item_label = f'{label}.items[{item_index}]'
+            if not isinstance(item, dict):
+                raise ValueError(f'{item_label} must be a mapping')
+            if not isinstance(item.get('name'), str) or not item['name'].strip():
+                raise ValueError(f'{item_label}.name must be non-empty')
+
+
+def validate_class_tree(entries):
+    if not isinstance(entries, list):
+        raise ValueError('class_tree.yaml must contain a list')
+
+    required_fields = ('race', 'gender', 'initial', 'lv20', 'lv40', 'lv76')
+    for index, entry in enumerate(entries):
+        label = f'class_tree[{index}]'
+        if not isinstance(entry, dict):
+            raise ValueError(f'{label} must be a mapping')
+        for field in required_fields:
+            if not isinstance(entry.get(field), str) or not entry[field].strip():
+                raise ValueError(f'{label}.{field} must be non-empty')
 
 
 def validate_accessories(accessories):
@@ -210,8 +280,7 @@ def render_class_tree():
 
     with yaml_file.open('r', encoding='utf-8') as file:
         entries = yaml.safe_load(file) or []
-    if not isinstance(entries, list):
-        raise ValueError('class_tree.yaml must contain a list')
+    validate_class_tree(entries)
 
     races = []
     for entry in entries:
@@ -802,6 +871,7 @@ def render_coupons():
 
     with yaml_file.open('r', encoding='utf-8') as file:
         coupons = yaml.safe_load(file) or []
+    validate_coupons(coupons)
 
     items_file = DATA_DIR / 'items.yaml'
     if not items_file.is_file():
@@ -1051,7 +1121,107 @@ def render_faq(html_content):
     return '\n'.join(parts)
 
 
+def render_page_menu():
+    categories = []
+    standalone = []
+    for page in PAGE_CONFIG:
+        category = page.get('category')
+        if category:
+            categories.append((category, page))
+        else:
+            standalone.append(page)
+
+    parts = []
+    for page in standalone:
+        parts.append(
+            f'<li><a href="#{page["id"]}" data-page="{page["id"]}">'
+            f'{escape(page["label"])}</a></li>'
+        )
+
+    grouped = {}
+    for category, page in categories:
+        grouped.setdefault(category, []).append(page)
+    for category in ('イベント', 'アイテム', 'クラス', '課金'):
+        pages = grouped.get(category, [])
+        if not pages:
+            continue
+        parts.append('<li>')
+        parts.append(f'<span class="menu-category">{escape(category)}</span>')
+        parts.append('<ul class="menu-sublist">')
+        for page in pages:
+            parts.append(
+                f'<li><a href="#{page["id"]}" data-page="{page["id"]}">'
+                f'{escape(page["label"])}</a></li>'
+            )
+        parts.append('</ul>')
+        parts.append('</li>')
+
+    return '\n'.join(parts)
+
+
+def render_page_js_map():
+    lines = []
+    for page in PAGE_CONFIG:
+        lines.append(
+            f'    {page["id"]}: document.getElementById('
+            f"'page-{page['id']}'),"
+        )
+    return '\n'.join(lines)
+
+
+def validate_page_sources():
+    duplicate_ids = {
+        page_id for page_id in PAGE_ORDER
+        if PAGE_ORDER.count(page_id) > 1
+    }
+    if duplicate_ids:
+        raise ValueError(
+            'PAGE_CONFIG contains duplicate page ids: ' +
+            ', '.join(sorted(duplicate_ids))
+        )
+
+    missing_pages = [
+        page_id for page_id in PAGE_ORDER
+        if not (PAGES_DIR / f'{page_id}.md').is_file()
+    ]
+    if missing_pages:
+        raise ValueError(
+            'PAGE_CONFIG references missing pages: ' +
+            ', '.join(missing_pages)
+        )
+
+
+def update_sitemap():
+    sitemap_file = OUTPUT_DIR / 'sitemap.xml'
+    source_paths = [
+        TEMPLATE_FILE,
+        PAGES_DIR,
+        DATA_DIR,
+        sitemap_file,
+    ]
+    newest_timestamp = max(
+        source_path.stat().st_mtime
+        if source_path.is_file()
+        else max(
+            child.stat().st_mtime
+            for child in source_path.rglob('*')
+            if child.is_file()
+        )
+        for source_path in source_paths
+    )
+    lastmod = date.fromtimestamp(newest_timestamp).isoformat()
+    content = sitemap_file.read_text(encoding='utf-8')
+    content = re.sub(
+        r'<lastmod>[^<]*</lastmod>',
+        f'<lastmod>{lastmod}</lastmod>',
+        content,
+        count=1,
+    )
+    sitemap_file.write_text(content, encoding='utf-8')
+
+
 def build():
+    validate_page_sources()
     md = markdown.Markdown(extensions=['tables', 'fenced_code', 'nl2br', 'attr_list'])
 
     sections_html = []
@@ -1093,9 +1263,23 @@ def build():
     template_html = TEMPLATE_FILE.read_text(encoding='utf-8')
     if '<!-- PAGE_CONTENT_PLACEHOLDER -->' not in template_html:
         raise ValueError(f'{TEMPLATE_FILE} is missing the page content placeholder')
+    for placeholder in (
+        '<!-- PAGE_MENU_PLACEHOLDER -->',
+        '<!-- PAGE_JS_MAP_PLACEHOLDER -->',
+    ):
+        if placeholder not in template_html:
+            raise ValueError(f'{TEMPLATE_FILE} is missing {placeholder}')
 
     full_content = "\n\n".join(sections_html)
     final_html = template_html.replace('<!-- PAGE_CONTENT_PLACEHOLDER -->', full_content)
+    final_html = final_html.replace(
+        '<!-- PAGE_MENU_PLACEHOLDER -->',
+        render_page_menu(),
+    )
+    final_html = final_html.replace(
+        '<!-- PAGE_JS_MAP_PLACEHOLDER -->',
+        render_page_js_map(),
+    )
 
     if OUTPUT_DIR.exists():
         shutil.rmtree(OUTPUT_DIR)
@@ -1113,6 +1297,7 @@ def build():
         if not source.is_file():
             raise FileNotFoundError(f'{source} not found')
         shutil.copy2(source, OUTPUT_DIR / static_file)
+    update_sitemap()
 
     print(f'{OUTPUT_FILE} の生成が正常に完了しました！')
 

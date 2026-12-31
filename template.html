@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="V5AcE0vT8AaHmwCyEwjVIlt817WPQnrcBrQM85848Vc">
+<meta name="description" content="リネージュ2クロウサーバーのクーポン、スケジュール、イベント、ボス、クラスツリー、アクセサリー情報をまとめた個人ファンサイトです。">
+<meta name="theme-color" content="#2c3e50">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="lineage2-crow">
+<meta property="og:title" content="lineage2-crow | リネ２クロウにゃん">
+<meta property="og:description" content="リネージュ2クロウサーバーのクーポン、スケジュール、イベント、ボス、クラスツリー、アクセサリー情報をまとめています。">
+<meta property="og:url" content="https://lineage2-crow.pages.dev/">
+<meta property="og:image" content="https://lineage2-crow.pages.dev/assets/crow-cat.png">
+<link rel="canonical" href="https://lineage2-crow.pages.dev/">
 <title>lineage2-crow | リネ２クロウにゃん</title>
 <style>
 :root {
@@ -25,6 +35,22 @@ body {
   background-color: #f5f6f8;
   line-height: 1.6;
   overflow-y: scroll;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 8px 12px;
+  color: #fff;
+  background: var(--primary-color);
+  border-radius: 4px;
+  transform: translateY(-150%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }
 
 /* 1. 上部ヘッダー */
@@ -1518,6 +1544,17 @@ footer {
   background-color: #fff;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
 @media (max-width: 768px) {
   header {
     padding: 10px 12px;
@@ -1650,6 +1687,7 @@ footer {
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">本文へスキップ</a>
 
 <!-- 上部ヘッダー -->
 <header>
@@ -1667,45 +1705,19 @@ footer {
   <aside>
     <div class="menu-box">
       <div class="menu-title">メニュー</div>
+      <nav aria-label="サイトメニュー">
       <ul class="menu-list">
-        <li><a href="#home" data-page="home">ホーム</a></li>
-        <li><a href="#coupon" data-page="coupon">クーポン</a></li>
-        <li><a href="#schedule" data-page="schedule">スケジュール</a></li>
-        <li><a href="#faq" data-page="faq">よくある質問（Q&amp;A）</a></li>
-        <li>
-          <span class="menu-category">イベント</span>
-          <ul class="menu-sublist">
-            <li><a href="#invasion" data-page="invasion">モンスター侵攻</a></li>
-            <li><a href="#boss" data-page="boss">ボス討伐戦</a></li>
-            <li><a href="#dimension_boss" data-page="dimension_boss">次元の扉 ボス討伐</a></li>
-          </ul>
-        </li>
-        <li>
-          <span class="menu-category">アイテム</span>
-          <ul class="menu-sublist">
-            <li><a href="#accessories" data-page="accessories">レアアクセサリー</a></li>
-          </ul>
-        </li>
-        <li>
-          <span class="menu-category">クラス</span>
-          <ul class="menu-sublist">
-            <li><a href="#class_tree" data-page="class_tree">クラスツリー</a></li>
-          </ul>
-        </li>
-        <li>
-          <span class="menu-category">課金</span>
-          <ul class="menu-sublist">
-            <li><a href="#crowpass" data-page="crowpass">CROWPASS</a></li>
-            <li><a href="#weekly_monthly" data-page="weekly_monthly">ウィークリーマンスリーパッケージ</a></li>
-            <li><a href="#limited_packages" data-page="limited_packages">限定パッケージ</a></li>
-          </ul>
-        </li>
+<!-- PAGE_MENU_PLACEHOLDER -->
       </ul>
+      </nav>
     </div>
   </aside>
 
   <!-- 右側：メインコンテンツ -->
-  <main>
+  <main id="main-content">
+<noscript>
+  <p class="content-card">JavaScriptを有効にすると、ページ切り替え、スケジュール、クーポンの状態判定を利用できます。</p>
+</noscript>
 <!-- PAGE_CONTENT_PLACEHOLDER -->
   </main>
 </div>
@@ -1719,18 +1731,7 @@ footer {
 <script>
 (function () {
   var pages = {
-    home: document.getElementById('page-home'),
-    schedule: document.getElementById('page-schedule'),
-    coupon: document.getElementById('page-coupon'),
-    faq: document.getElementById('page-faq'),
-    invasion: document.getElementById('page-invasion'),
-    limited_packages: document.getElementById('page-limited_packages'),
-    crowpass: document.getElementById('page-crowpass'),
-    weekly_monthly: document.getElementById('page-weekly_monthly'),
-    accessories: document.getElementById('page-accessories'),
-    class_tree: document.getElementById('page-class_tree'),
-    boss: document.getElementById('page-boss'),
-    dimension_boss: document.getElementById('page-dimension_boss')
+<!-- PAGE_JS_MAP_PLACEHOLDER -->
   };
 
   function updateActiveMenu(hash) {
@@ -1738,6 +1739,11 @@ footer {
     document.querySelectorAll('.menu-list a').forEach(function (link) {
       var targetPage = link.getAttribute('data-page');
       link.classList.toggle('is-active', targetPage === current);
+      if (targetPage === current) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
     });
   }
 
@@ -1752,6 +1758,23 @@ footer {
     if (!pages[key]) {
       key = 'home';
     }
+
+    var pageTitles = {
+      home: 'ホーム',
+      schedule: 'スケジュール',
+      coupon: 'クーポン',
+      faq: 'よくある質問（Q&A）',
+      invasion: 'モンスター侵攻',
+      boss: 'ボス討伐戦',
+      dimension_boss: '次元の扉 ボス討伐',
+      limited_packages: '限定パッケージ',
+      crowpass: 'CROWPASS',
+      weekly_monthly: 'ウィークリーマンスリーパッケージ',
+      accessories: 'レアアクセサリー',
+      class_tree: 'クラスツリー'
+    };
+    document.title = (pageTitles[key] || 'ホーム') +
+      ' | lineage2-crow - リネ２クロウにゃん';
 
     Object.keys(pages).forEach(function (pageKey) {
       if (pages[pageKey]) {

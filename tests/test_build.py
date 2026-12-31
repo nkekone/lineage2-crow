@@ -1,6 +1,9 @@
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+import scripts.build as site_build
 from scripts.build import (
     PAGE_ORDER,
     validate_accessories,
@@ -228,6 +231,38 @@ class PageConfigurationTests(unittest.TestCase):
         ).read_text(encoding='utf-8')
         self.assertIn('左右にスクロール', template)
         self.assertIn('position: sticky', template)
+
+
+class GeneratedHtmlTests(unittest.TestCase):
+    def test_build_outputs_pages_menu_and_dynamic_features(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            output_dir = Path(temp_dir) / 'dist'
+            output_file = output_dir / 'index.html'
+            with patch.object(
+                site_build, 'OUTPUT_DIR', output_dir
+            ), patch.object(site_build, 'OUTPUT_FILE', output_file):
+                site_build.build()
+
+            html = output_file.read_text(encoding='utf-8')
+
+        for page_id in PAGE_ORDER:
+            with self.subTest(page_id=page_id):
+                self.assertIn(f'id="page-{page_id}"', html)
+                self.assertIn(
+                    f'href="#{page_id}" data-page="{page_id}"',
+                    html,
+                )
+
+        for expected_markup in (
+            'class="coupon-item"',
+            'data-schedule-timeline',
+            'data-today-schedule',
+            'class="mobile-menu-toggle"',
+            'id="mobile-site-menu"',
+            '左右にスクロール',
+        ):
+            with self.subTest(markup=expected_markup):
+                self.assertIn(expected_markup, html)
 
 
 if __name__ == '__main__':

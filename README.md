@@ -45,6 +45,8 @@ lineage2-crow/
 
 `scripts/build.py` は各 Markdown ファイル、`data/coupons.yaml`、`data/notices.yaml`、`data/items.yaml`、`data/accessories.yaml` をテンプレートに組み込み、`dist/index.html` を生成します。また `assets/` と `sitemap.xml` を `dist/` にコピーします。生成物は `.gitignore` により Git 管理対象外です。
 
+サイト内検索はページ本文・見出し・表をブラウザー内で検索し、該当ページへのリンクを表示します。検索データの外部送信はありません。
+
 ## お知らせ・スケジュールの登録
 
 イベントや販売のお知らせは [data/notices.yaml](data/notices.yaml) に登録します。1件のお知らせに公式タイトルとURLを記録し、必要な場合は `periods` にスケジュール期間を追加します。同じお知らせに複数の開催期間がある場合も、1件のレコード内に複数の期間を設定できます。スケジュール表示名を公式タイトルと変える場合は `name`、期間ごとに表示名が違う場合は各期間の `name` を指定します。

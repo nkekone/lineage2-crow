@@ -259,6 +259,8 @@ class GeneratedHtmlTests(unittest.TestCase):
             'data-today-schedule',
             'class="mobile-menu-toggle"',
             'id="mobile-site-menu"',
+            'data-site-search-input',
+            'data-site-search-results',
             '左右にスクロール',
         ):
             with self.subTest(markup=expected_markup):

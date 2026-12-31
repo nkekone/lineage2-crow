@@ -189,6 +189,97 @@ aside {
   display: none;
 }
 
+.site-search {
+  padding: 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.site-search-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--primary-color);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.site-search-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.site-search-input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.site-search-submit {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 5px;
+  color: #fff;
+  background: var(--primary-color);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.site-search-input:focus-visible,
+.site-search-submit:focus-visible,
+.site-search-results a:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+.site-search-status {
+  margin: 7px 0 0;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.site-search-results {
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-search-results li + li {
+  border-top: 1px solid var(--border-color);
+}
+
+.site-search-results a {
+  display: block;
+  padding: 8px 4px;
+  color: #334155;
+  text-decoration: none;
+}
+
+.site-search-results a:hover {
+  background: #f0f7ff;
+}
+
+.site-search-result-title {
+  display: block;
+  color: #1d4ed8;
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.site-search-result-excerpt {
+  display: block;
+  margin-top: 2px;
+  color: #64748b;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
 /* 右側メインコンテンツ */
 main {
   flex: 1 1 auto;
@@ -1781,6 +1872,18 @@ footer {
   <aside>
     <div class="menu-box">
       <div class="menu-title">メニュー</div>
+      <form class="site-search" role="search" data-site-search>
+        <label class="site-search-label" for="site-search-input">サイト内検索</label>
+        <div class="site-search-controls">
+          <input class="site-search-input" id="site-search-input"
+            type="search" placeholder="例：クーポン、ボス"
+            autocomplete="off" data-site-search-input>
+          <button class="site-search-submit" type="submit">検索</button>
+        </div>
+        <p class="site-search-status" data-site-search-status
+          aria-live="polite"></p>
+        <ul class="site-search-results" data-site-search-results hidden></ul>
+      </form>
       <button class="mobile-menu-toggle" type="button"
         aria-expanded="false" aria-controls="mobile-site-menu">
         メニュー
@@ -1813,6 +1916,81 @@ footer {
   var pages = {
 <!-- PAGE_JS_MAP_PLACEHOLDER -->
   };
+
+  var searchForm = document.querySelector('[data-site-search]');
+  var searchInput = document.querySelector('[data-site-search-input]');
+  var searchStatus = document.querySelector('[data-site-search-status]');
+  var searchResults = document.querySelector('[data-site-search-results]');
+
+  if (searchForm && searchInput && searchStatus && searchResults) {
+    function searchPages() {
+      var query = searchInput.value.trim().replace(/\s+/g, ' ');
+      while (searchResults.firstChild) {
+        searchResults.removeChild(searchResults.firstChild);
+      }
+      searchResults.hidden = !query;
+      searchStatus.textContent = '';
+      if (!query) {
+        return;
+      }
+
+      var normalizedQuery = query.toLocaleLowerCase();
+      var matches = [];
+      Object.keys(pages).forEach(function (pageId) {
+        var page = pages[pageId];
+        if (!page) {
+          return;
+        }
+        var pageText = page.textContent || '';
+        page.querySelectorAll('.schedule-timeline-entry').forEach(function (entry) {
+          pageText += ' ' + (entry.getAttribute('data-name') || '');
+        });
+        pageText = pageText.replace(/\s+/g, ' ').trim();
+        var matchIndex = pageText.toLocaleLowerCase().indexOf(normalizedQuery);
+        if (matchIndex === -1) {
+          return;
+        }
+
+        var start = Math.max(0, matchIndex - 35);
+        var end = Math.min(pageText.length, matchIndex + query.length + 65);
+        var excerpt = (start > 0 ? '…' : '') +
+          pageText.slice(start, end) +
+          (end < pageText.length ? '…' : '');
+        var heading = page.querySelector('h1');
+        matches.push({
+          id: pageId,
+          title: heading ? heading.textContent.trim() : pageId,
+          excerpt: excerpt
+        });
+      });
+
+      searchStatus.textContent = matches.length
+        ? '「' + query + '」の検索結果: ' + matches.length + 'ページ'
+        : '「' + query + '」に一致するページはありません。';
+
+      matches.forEach(function (match) {
+        var item = document.createElement('li');
+        var link = document.createElement('a');
+        link.href = '#' + match.id;
+        var title = document.createElement('span');
+        title.className = 'site-search-result-title';
+        title.textContent = match.title;
+        var excerpt = document.createElement('span');
+        excerpt.className = 'site-search-result-excerpt';
+        excerpt.textContent = match.excerpt;
+        link.appendChild(title);
+        link.appendChild(excerpt);
+        item.appendChild(link);
+        searchResults.appendChild(item);
+      });
+    }
+
+    searchInput.addEventListener('input', searchPages);
+    searchForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      searchPages();
+    });
+  }
 
   var mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
   var mobileMenuBox = document.querySelector('.menu-box');

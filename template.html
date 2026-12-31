@@ -1640,6 +1640,119 @@ a.today-schedule-name:hover {
   background-color: #f1f5f9;
 }
 
+.accessory-compare-controls {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.7fr) repeat(2, minmax(220px, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+
+.accessory-compare-type,
+.accessory-compare-side {
+  min-width: 0;
+}
+
+.accessory-compare-type label,
+.accessory-compare-side label {
+  display: block;
+  margin: 6px 0 4px;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.accessory-compare select {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #334155;
+  font: inherit;
+}
+
+.accessory-compare-side {
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.accessory-compare-side legend {
+  padding: 0 6px;
+  color: var(--primary-color);
+  font-weight: 700;
+}
+
+.accessory-compare-status {
+  margin: 8px 0 12px;
+  color: #64748b;
+  font-size: 0.86rem;
+}
+
+.accessory-compare-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.accessory-compare-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  margin: 0;
+  table-layout: fixed;
+  font-size: 0.88rem;
+}
+
+.accessory-compare-table th,
+.accessory-compare-table td {
+  border: 1px solid var(--border-color);
+  padding: 8px 10px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.accessory-compare-table th {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.accessory-compare-table th:first-child {
+  width: 34%;
+  text-align: left;
+}
+
+.accessory-compare-table td:first-child {
+  text-align: left;
+  color: #334155;
+  font-weight: 600;
+  background: #fafafa;
+}
+
+.accessory-compare-table tr.stat-group-row th {
+  background: #e2e8f0;
+  color: #334155;
+  text-align: left;
+}
+
+.accessory-compare-table td.compare-diff-positive {
+  color: #166534;
+  background: #f0fdf4;
+  font-weight: 700;
+}
+
+.accessory-compare-table td.compare-diff-negative {
+  color: #b91c1c;
+  background: #fef2f2;
+  font-weight: 700;
+}
+
 /* フッター */
 footer {
   text-align: center;
@@ -1663,6 +1776,12 @@ footer {
 }
 
 @media (max-width: 768px) {
+  .accessory-compare-controls {
+    grid-template-columns: 1fr;
+  }
+  .accessory-compare-table {
+    min-width: 560px;
+  }
   header {
     padding: 10px 12px;
   }
@@ -2163,6 +2282,7 @@ footer {
       crowpass: 'CROWPASS',
       weekly_monthly: 'ウィークリーマンスリーパッケージ',
       accessories: 'レアアクセサリー',
+      accessory_compare: '装備比較',
       class_tree: 'クラスツリー'
     };
     document.title = (pageTitles[key] || 'ホーム') +
@@ -2634,6 +2754,294 @@ footer {
       });
     });
   });
+
+  function initializeAccessoryComparison() {
+    var root = document.querySelector('[data-accessory-compare]');
+    var dataElement = document.querySelector('[data-accessory-comparison-data]');
+    if (!root || !dataElement) {
+      return;
+    }
+
+    var accessories = JSON.parse(dataElement.textContent);
+    var typeSelect = root.querySelector('[data-compare-type]');
+    var accessorySelects = {
+      a: root.querySelector('[data-compare-accessory="a"]'),
+      b: root.querySelector('[data-compare-accessory="b"]')
+    };
+    var enchantmentSelects = {
+      a: root.querySelector('[data-compare-enchantment="a"]'),
+      b: root.querySelector('[data-compare-enchantment="b"]')
+    };
+    var status = root.querySelector('[data-compare-status]');
+    var result = root.querySelector('[data-compare-result]');
+
+    function escapeHtml(value) {
+      var div = document.createElement('div');
+      div.textContent = value == null ? '' : String(value);
+      return div.innerHTML;
+    }
+
+    function getMaxEnchantment(accessory) {
+      var maxLevel = 0;
+      var groups = (accessory.stats || []).concat(accessory.enchantment_stats || []);
+      groups.forEach(function (stat) {
+        Object.keys(stat.values || {}).forEach(function (key) {
+          var match = /^\+(\d+)$/.exec(key);
+          if (match) {
+            maxLevel = Math.max(maxLevel, Number(match[1]));
+          }
+        });
+      });
+      (accessory.special_effects || []).forEach(function (effect) {
+        (effect.enchantments || []).forEach(function (level) {
+          maxLevel = Math.max(maxLevel, Number(level));
+        });
+      });
+      return maxLevel;
+    }
+
+    function populateEnchantments(side, accessory) {
+      var select = enchantmentSelects[side];
+      var previous = select.value;
+      select.innerHTML = '';
+      var maxLevel = accessory ? getMaxEnchantment(accessory) : 0;
+      for (var level = 0; level <= maxLevel; level += 1) {
+        var option = document.createElement('option');
+        option.value = String(level);
+        option.textContent = '+' + level;
+        select.appendChild(option);
+      }
+      if (previous !== '' && Number(previous) <= maxLevel) {
+        select.value = previous;
+      }
+    }
+
+    function populateAccessories() {
+      var type = typeSelect.value;
+      var matching = accessories.filter(function (accessory) {
+        return accessory.type === type;
+      });
+      ['a', 'b'].forEach(function (side) {
+        var select = accessorySelects[side];
+        var previous = select.value;
+        select.innerHTML = '';
+        matching.forEach(function (accessory) {
+          var option = document.createElement('option');
+          option.value = accessory.id;
+          option.textContent = accessory.name;
+          select.appendChild(option);
+        });
+        if (matching.some(function (accessory) {
+          return accessory.id === previous;
+        })) {
+          select.value = previous;
+        }
+      });
+      if (matching.length > 1) {
+        accessorySelects.b.value = matching[1].id;
+      } else if (matching.length) {
+        accessorySelects.b.value = matching[0].id;
+      }
+      ['a', 'b'].forEach(function (side) {
+        var accessory = matching.find(function (item) {
+          return item.id === accessorySelects[side].value;
+        });
+        populateEnchantments(side, accessory);
+      });
+      renderComparison();
+    }
+
+    function parseNumericValue(value) {
+      var match = /^([+-]?)(\d+(?:\.\d+)?)(%)?$/.exec(
+        value == null ? '' : String(value).trim()
+      );
+      if (!match) {
+        return null;
+      }
+      var number = Number(match[2]);
+      if (match[1] === '-') {
+        number *= -1;
+      }
+      return { number: number, percent: Boolean(match[3]) };
+    }
+
+    function formatDifference(aValue, bValue) {
+      var a = parseNumericValue(aValue);
+      var b = parseNumericValue(bValue);
+      if (!a || !b) {
+        return null;
+      }
+      var delta = b.number - a.number;
+      var usePercent = a.percent || b.percent;
+      var text = String(delta);
+      if (delta > 0) {
+        text = '+' + text;
+      }
+      if (usePercent) {
+        text += '%';
+      }
+      return { text: text, delta: delta };
+    }
+
+    function getStatValue(accessory, level, statName) {
+      var groups = (accessory.stats || []).concat(accessory.enchantment_stats || []);
+      var stat = groups.find(function (item) {
+        return item.name === statName;
+      });
+      return stat && stat.values
+        ? (Object.prototype.hasOwnProperty.call(stat.values, '+' + level)
+          ? stat.values['+' + level]
+          : null)
+        : null;
+    }
+
+    function getActiveEffects(accessory, level) {
+      var effects = [];
+      (accessory.special_effects || []).forEach(function (effect) {
+        if ((effect.enchantments || []).includes(level)) {
+          effects.push(effect.effect);
+        }
+      });
+      return effects;
+    }
+
+    function appendStatRows(parts, label, statNames, accessoryA, levelA, accessoryB, levelB) {
+      if (!statNames.length) {
+        return;
+      }
+      parts.push(
+        '<tr class="stat-group-row"><th colspan="4">' +
+        escapeHtml(label) +
+        '</th></tr>'
+      );
+      statNames.forEach(function (statName) {
+        var aValue = getStatValue(accessoryA, levelA, statName);
+        var bValue = getStatValue(accessoryB, levelB, statName);
+        var difference = formatDifference(aValue, bValue);
+        var diffClass = '';
+        if (difference) {
+          diffClass = difference.delta > 0
+            ? ' compare-diff-positive'
+            : (difference.delta < 0 ? ' compare-diff-negative' : '');
+        }
+        parts.push(
+          '<tr>' +
+          '<td>' + escapeHtml(statName) + '</td>' +
+          '<td>' + escapeHtml(aValue == null ? '-' : aValue) + '</td>' +
+          '<td>' + escapeHtml(bValue == null ? '-' : bValue) + '</td>' +
+          '<td class="' + diffClass.trim() + '">' +
+          escapeHtml(difference ? difference.text : '-') +
+          '</td></tr>'
+        );
+      });
+    }
+
+    function renderComparison() {
+      var accessoryA = accessories.find(function (accessory) {
+        return accessory.id === accessorySelects.a.value;
+      });
+      var accessoryB = accessories.find(function (accessory) {
+        return accessory.id === accessorySelects.b.value;
+      });
+      if (!accessoryA || !accessoryB) {
+        status.textContent = '比較する装備を選択してください。';
+        result.innerHTML = '';
+        return;
+      }
+
+      var levelA = Number(enchantmentSelects.a.value);
+      var levelB = Number(enchantmentSelects.b.value);
+      status.textContent =
+        accessoryA.name + ' +' + levelA + ' と ' +
+        accessoryB.name + ' +' + levelB + ' を比較しています。';
+
+      var baseNames = [];
+      var enchantmentNames = [];
+      (accessoryA.stats || []).concat(accessoryB.stats || []).forEach(function (stat) {
+        if (!baseNames.includes(stat.name)) {
+          baseNames.push(stat.name);
+        }
+      });
+      (accessoryA.enchantment_stats || []).concat(
+        accessoryB.enchantment_stats || []
+      ).forEach(function (stat) {
+        if (!enchantmentNames.includes(stat.name)) {
+          enchantmentNames.push(stat.name);
+        }
+      });
+
+      var parts = [
+        '<div class="accessory-compare-table-wrap">',
+        '<table class="accessory-compare-table">',
+        '<thead><tr>',
+        '<th>項目</th>',
+        '<th>' + escapeHtml(accessoryA.name) + '<br>+' + levelA + '</th>',
+        '<th>' + escapeHtml(accessoryB.name) + '<br>+' + levelB + '</th>',
+        '<th>差分（B-A）</th>',
+        '</tr></thead><tbody>'
+      ];
+      appendStatRows(parts, '装備ステータス', baseNames, accessoryA, levelA, accessoryB, levelB);
+      appendStatRows(parts, 'エンチャント効果', enchantmentNames, accessoryA, levelA, accessoryB, levelB);
+
+      var effects = [];
+      getActiveEffects(accessoryA, levelA).concat(
+        getActiveEffects(accessoryB, levelB)
+      ).forEach(function (effect) {
+        if (!effects.includes(effect)) {
+          effects.push(effect);
+        }
+      });
+      if (effects.length) {
+        parts.push(
+          '<tr class="stat-group-row"><th colspan="4">特殊効果</th></tr>'
+        );
+        effects.forEach(function (effect) {
+          var activeA = getActiveEffects(accessoryA, levelA).includes(effect);
+          var activeB = getActiveEffects(accessoryB, levelB).includes(effect);
+          parts.push(
+            '<tr><td>' + escapeHtml(effect) + '</td>' +
+            '<td>' + (activeA ? 'あり' : '-') + '</td>' +
+            '<td>' + (activeB ? 'あり' : '-') + '</td>' +
+            '<td>-</td></tr>'
+          );
+        });
+      }
+      parts.push('</tbody></table></div>');
+      result.innerHTML = parts.join('');
+    }
+
+    typeSelect.addEventListener('change', populateAccessories);
+    accessorySelects.a.addEventListener('change', function () {
+      var accessory = accessories.find(function (item) {
+        return item.id === accessorySelects.a.value;
+      });
+      populateEnchantments('a', accessory);
+      renderComparison();
+    });
+    accessorySelects.b.addEventListener('change', function () {
+      var accessory = accessories.find(function (item) {
+        return item.id === accessorySelects.b.value;
+      });
+      populateEnchantments('b', accessory);
+      renderComparison();
+    });
+    enchantmentSelects.a.addEventListener('change', renderComparison);
+    enchantmentSelects.b.addEventListener('change', renderComparison);
+
+    var initialType = typeSelect.value;
+    var initialMatching = accessories.filter(function (accessory) {
+      return accessory.type === initialType;
+    });
+    if (initialMatching.length) {
+      accessorySelects.a.value = initialMatching[0].id;
+      if (initialMatching.length > 1) {
+        accessorySelects.b.value = initialMatching[1].id;
+      }
+    }
+    populateAccessories();
+  }
+
+  initializeAccessoryComparison();
 
   var classTreeFilterBtns = document.querySelectorAll('.class-tree-filter-btn');
   classTreeFilterBtns.forEach(function (btn) {

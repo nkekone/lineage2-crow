@@ -1,5 +1,6 @@
 import re
 import shutil
+import json
 from datetime import date, datetime
 from html import escape
 from pathlib import Path
@@ -27,6 +28,7 @@ PAGE_CONFIG = [
     {'id': 'boss', 'label': 'ボス討伐戦', 'category': 'イベント'},
     {'id': 'dimension_boss', 'label': '次元の扉 ボス討伐', 'category': 'イベント'},
     {'id': 'accessories', 'label': 'レアアクセサリー', 'category': 'アイテム'},
+    {'id': 'accessory_compare', 'label': '装備比較', 'category': 'アイテム'},
     {'id': 'class_tree', 'label': 'クラスツリー', 'category': 'クラス'},
     {'id': 'crowpass', 'label': 'CROWPASS', 'category': '課金'},
     {'id': 'weekly_monthly', 'label': 'ウィークリーマンスリーパッケージ', 'category': '課金'},
@@ -665,6 +667,69 @@ def render_accessories():
     return '\n'.join(parts)
 
 
+def render_accessory_compare():
+    yaml_file = DATA_DIR / 'accessories.yaml'
+    if not yaml_file.is_file():
+        raise FileNotFoundError(f'{yaml_file} not found')
+
+    with yaml_file.open('r', encoding='utf-8') as file:
+        accessories = yaml.safe_load(file)
+    validate_accessories(accessories)
+
+    parts = [
+        '<div class="accessory-compare" data-accessory-compare>',
+        '<div class="accessory-compare-controls">',
+        '<div class="accessory-compare-type">',
+        '<label for="compare-type">部位</label>',
+        '<select id="compare-type" data-compare-type>',
+    ]
+    for accessory_type, (label, _) in ACCESSORY_TYPE_LABELS.items():
+        count = sum(
+            accessory['type'] == accessory_type
+            for accessory in accessories
+        )
+        if count:
+            parts.append(
+                f'<option value="{escape(accessory_type)}">'
+                f'{escape(label)} ({count})</option>'
+            )
+    parts.extend([
+        '</select>',
+        '</div>',
+        '<fieldset class="accessory-compare-side">',
+        '<legend>装備A</legend>',
+        '<label for="compare-accessory-a">装備</label>',
+        '<select id="compare-accessory-a" data-compare-accessory="a"></select>',
+        '<label for="compare-enchantment-a">強化値</label>',
+        '<select id="compare-enchantment-a" data-compare-enchantment="a"></select>',
+        '</fieldset>',
+        '<fieldset class="accessory-compare-side">',
+        '<legend>装備B</legend>',
+        '<label for="compare-accessory-b">装備</label>',
+        '<select id="compare-accessory-b" data-compare-accessory="b"></select>',
+        '<label for="compare-enchantment-b">強化値</label>',
+        '<select id="compare-enchantment-b" data-compare-enchantment="b"></select>',
+        '</fieldset>',
+        '</div>',
+        '<div class="accessory-compare-status" data-compare-status '
+        'role="status" aria-live="polite"></div>',
+        '<div class="accessory-compare-result" data-compare-result></div>',
+        '</div>',
+    ])
+
+    data_json = json.dumps(
+        accessories,
+        ensure_ascii=False,
+        separators=(',', ':'),
+    ).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
+    parts.append(
+        '<script type="application/json" '
+        'data-accessory-comparison-data>'
+        f'{data_json}</script>'
+    )
+    return '\n'.join(parts)
+
+
 def render_crowpass():
     notices = [
         notice for notice in load_notices()
@@ -1249,6 +1314,8 @@ def build():
             html_content = f'{html_content}\n{render_limited_packages()}'
         elif page_id == 'accessories':
             html_content = f'{html_content}\n{render_accessories()}'
+        elif page_id == 'accessory_compare':
+            html_content = f'{html_content}\n{render_accessory_compare()}'
         elif page_id == 'class_tree':
             html_content = f'{html_content}\n{render_class_tree()}'
         elif page_id == 'faq':

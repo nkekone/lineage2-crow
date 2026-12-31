@@ -1936,18 +1936,22 @@ footer {
   var searchResults = document.querySelector('[data-site-search-results]');
 
   if (searchForm && searchInput && searchStatus && searchResults) {
+    function normalizeSearchText(value) {
+      return value.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+    }
+
     function searchPages() {
       var query = searchInput.value.trim().replace(/\s+/g, ' ');
       while (searchResults.firstChild) {
         searchResults.removeChild(searchResults.firstChild);
       }
-      searchResults.hidden = !query;
       searchStatus.textContent = '';
-      if (!query) {
+      var normalizedQuery = normalizeSearchText(query);
+      searchResults.hidden = !normalizedQuery;
+      if (!normalizedQuery) {
         return;
       }
 
-      var normalizedQuery = query.toLocaleLowerCase();
       var matches = [];
       Object.keys(pages).forEach(function (pageId) {
         var page = pages[pageId];
@@ -1956,7 +1960,8 @@ footer {
         }
         var pageText = page.textContent || '';
         pageText = pageText.replace(/\s+/g, ' ').trim();
-        var matchIndex = pageText.toLocaleLowerCase().indexOf(normalizedQuery);
+        var normalizedPageText = normalizeSearchText(pageText);
+        var matchIndex = normalizedPageText.indexOf(normalizedQuery);
         if (matchIndex === -1) {
           return;
         }
@@ -1967,7 +1972,7 @@ footer {
           var candidateText = candidates[index].textContent
             .replace(/\s+/g, ' ')
             .trim();
-          if (candidateText.toLocaleLowerCase().indexOf(normalizedQuery) !== -1) {
+          if (normalizeSearchText(candidateText).indexOf(normalizedQuery) !== -1) {
             target = candidates[index].closest('tr') || candidates[index];
             break;
           }
@@ -1976,13 +1981,17 @@ footer {
         var targetText = target
           ? target.textContent.replace(/\s+/g, ' ').trim()
           : pageText;
-        var targetIndex = targetText.toLocaleLowerCase().indexOf(normalizedQuery);
+        var normalizedTargetText = normalizeSearchText(targetText);
+        var targetIndex = normalizedTargetText.indexOf(normalizedQuery);
         if (targetIndex === -1) {
           targetText = pageText;
           targetIndex = matchIndex;
         }
         var start = Math.max(0, targetIndex - 35);
-        var end = Math.min(targetText.length, targetIndex + query.length + 65);
+        var end = Math.min(
+          targetText.length,
+          targetIndex + normalizedQuery.length + 65
+        );
         var excerpt = (start > 0 ? '…' : '') +
           targetText.slice(start, end) +
           (end < targetText.length ? '…' : '');

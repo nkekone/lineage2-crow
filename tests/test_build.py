@@ -261,6 +261,7 @@ class GeneratedHtmlTests(unittest.TestCase):
             'id="mobile-site-menu"',
             'data-site-search-input',
             'data-site-search-results',
+            "normalize('NFKC')",
             'site-search-match',
             '左右にスクロール',
         ):

@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 from scripts.build import (
     PAGE_ORDER,
@@ -212,6 +213,21 @@ class ValidateClassTreeTests(unittest.TestCase):
 class PageConfigurationTests(unittest.TestCase):
     def test_page_order_has_unique_entries(self):
         self.assertEqual(len(PAGE_ORDER), len(set(PAGE_ORDER)))
+
+    def test_template_has_mobile_navigation_controls(self):
+        template = (
+            Path(__file__).resolve().parent.parent / 'template.html'
+        ).read_text(encoding='utf-8')
+        self.assertIn('mobile-menu-toggle', template)
+        self.assertIn('aria-controls="mobile-site-menu"', template)
+        self.assertIn('id="mobile-site-menu"', template)
+
+    def test_template_has_mobile_schedule_overflow_hint(self):
+        template = (
+            Path(__file__).resolve().parent.parent / 'template.html'
+        ).read_text(encoding='utf-8')
+        self.assertIn('左右にスクロール', template)
+        self.assertIn('position: sticky', template)
 
 
 if __name__ == '__main__':

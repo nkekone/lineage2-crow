@@ -185,6 +185,10 @@ aside {
   padding: 7px 15px 7px 28px;
 }
 
+.mobile-menu-toggle {
+  display: none;
+}
+
 /* 右側メインコンテンツ */
 main {
   flex: 1 1 auto;
@@ -1559,9 +1563,13 @@ footer {
   header {
     padding: 10px 12px;
   }
+  .header-container {
+    min-width: 0;
+  }
   .site-title {
     gap: 8px;
-    font-size: 1.1rem;
+    min-width: 0;
+    font-size: 1rem;
   }
   .site-title span {
     margin-left: 4px;
@@ -1572,6 +1580,9 @@ footer {
   }
   .wrapper {
     flex-direction: column;
+    gap: 12px;
+    margin: 12px auto;
+    padding: 0 10px;
   }
   main {
     width: 100%;
@@ -1579,6 +1590,12 @@ footer {
   }
   .content-card {
     padding: 16px;
+    overflow-wrap: anywhere;
+  }
+  .content-card h1,
+  .content-card h2,
+  .content-card h3 {
+    scroll-margin-top: 12px;
   }
   .today-schedule {
     margin-top: 20px;
@@ -1594,32 +1611,88 @@ footer {
   aside {
     width: 100%;
   }
+  .menu-box {
+    position: static;
+  }
+  .menu-box .menu-title {
+    display: none;
+  }
+  .mobile-menu-toggle {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 14px;
+    color: #fff;
+    background: var(--primary-color);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mobile-menu-toggle::after {
+    content: '+';
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+  .mobile-menu-toggle[aria-expanded="true"]::after {
+    content: '-';
+  }
+  .menu-box nav {
+    display: none;
+  }
+  .menu-box.is-open nav {
+    display: block;
+  }
+  .menu-list a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .menu-sublist a {
+    min-height: 44px;
+  }
   .schedule-timeline-table {
-    font-size: 0.68rem !important;
+    font-size: 0.78rem !important;
   }
   .schedule-timeline-table th.schedule-timeline-label,
   .schedule-timeline-table th.schedule-timeline-row-label {
-    width: 105px;
-    min-width: 105px;
-    padding: 6px;
+    width: 150px;
+    min-width: 150px;
+    padding: 8px;
   }
   .schedule-timeline-table th:not(.schedule-timeline-label):not(.schedule-timeline-row-label),
   .schedule-timeline-table td {
-    width: 16px;
-    min-width: 16px;
-    padding: 3px 0;
+    width: 34px;
+    min-width: 34px;
+    padding: 5px 0;
   }
   .schedule-timeline-table td.schedule-timeline-day {
-    height: 28px;
+    height: 34px;
   }
   .schedule-timeline-weekday-label {
-    font-size: 0.52rem;
+    font-size: 0.58rem;
   }
   .schedule-timeline-today-label {
-    font-size: 0.44rem;
+    font-size: 0.52rem;
   }
   .schedule-timeline-date-range {
-    font-size: 0.62rem;
+    font-size: 0.68rem;
+  }
+  .schedule-timeline-scroll {
+    position: relative;
+  }
+  .schedule-timeline-scroll::after {
+    content: '左右にスクロール';
+    display: block;
+    position: sticky;
+    left: 0;
+    width: max-content;
+    margin: 6px 8px;
+    color: #64748b;
+    font-size: 0.72rem;
   }
   .timeline-list {
     padding-left: 52px;
@@ -1659,29 +1732,32 @@ footer {
   .content-card {
     padding: 12px;
   }
+  .site-title span {
+    display: none;
+  }
   .schedule-timeline-table {
-    font-size: 0.62rem !important;
+    font-size: 0.72rem !important;
   }
   .schedule-timeline-table th.schedule-timeline-label,
   .schedule-timeline-table th.schedule-timeline-row-label {
-    width: 82px;
-    min-width: 82px;
-    padding: 4px;
+    width: 128px;
+    min-width: 128px;
+    padding: 6px;
   }
   .schedule-timeline-table th:not(.schedule-timeline-label):not(.schedule-timeline-row-label),
   .schedule-timeline-table td {
-    width: 14px;
-    min-width: 14px;
-    padding: 2px 0;
+    width: 30px;
+    min-width: 30px;
+    padding: 4px 0;
   }
   .schedule-timeline-weekday-label {
-    font-size: 0.45rem;
+    font-size: 0.54rem;
   }
   .schedule-timeline-today-label {
-    font-size: 0.4rem;
+    font-size: 0.48rem;
   }
   .schedule-timeline-date-range {
-    font-size: 0.56rem;
+    font-size: 0.62rem;
   }
 }
 </style>
@@ -1705,7 +1781,11 @@ footer {
   <aside>
     <div class="menu-box">
       <div class="menu-title">メニュー</div>
-      <nav aria-label="サイトメニュー">
+      <button class="mobile-menu-toggle" type="button"
+        aria-expanded="false" aria-controls="mobile-site-menu">
+        メニュー
+      </button>
+      <nav id="mobile-site-menu" aria-label="サイトメニュー">
       <ul class="menu-list">
 <!-- PAGE_MENU_PLACEHOLDER -->
       </ul>
@@ -1733,6 +1813,34 @@ footer {
   var pages = {
 <!-- PAGE_JS_MAP_PLACEHOLDER -->
   };
+
+  var mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+  var mobileMenuBox = document.querySelector('.menu-box');
+
+  if (mobileMenuToggle && mobileMenuBox) {
+    mobileMenuToggle.addEventListener('click', function () {
+      var isOpen = mobileMenuToggle.getAttribute('aria-expanded') === 'true';
+      mobileMenuToggle.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+      mobileMenuBox.classList.toggle('is-open', !isOpen);
+    });
+
+    document.querySelectorAll('.menu-list a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        if (window.matchMedia('(max-width: 768px)').matches) {
+          mobileMenuToggle.setAttribute('aria-expanded', 'false');
+          mobileMenuBox.classList.remove('is-open');
+        }
+      });
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && mobileMenuBox.classList.contains('is-open')) {
+        mobileMenuToggle.setAttribute('aria-expanded', 'false');
+        mobileMenuBox.classList.remove('is-open');
+        mobileMenuToggle.focus();
+      }
+    });
+  }
 
   function updateActiveMenu(hash) {
     var current = hash.replace('#', '') || 'home';
@@ -2015,6 +2123,14 @@ footer {
       table.setAttribute('aria-label', 'スケジュール');
       table.appendChild(thead);
       table.appendChild(tbody);
+
+      if (window.matchMedia('(max-width: 768px)').matches) {
+        var todayHeading = table.querySelector('thead .is-today');
+        if (todayHeading) {
+          var headingOffset = todayHeading.offsetLeft - 150;
+          scroll.scrollLeft = Math.max(0, headingOffset);
+        }
+      }
     });
   }
 

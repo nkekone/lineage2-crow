@@ -67,6 +67,7 @@ lineage2-crow/
 | `published_on` | 限定パッケージ履歴では必須 | お知らせの掲載日。`YYYY-MM-DD` 形式です。販売期間とは別の日付です。 |
 | `edition` | CROW PASS履歴では必須 | CROW PASSの対象月。`YYYY-MM` 形式です。 |
 | `collections` | 任意 | 履歴ページへの掲載先リスト。`crowpass` または `limited_packages` を指定します。 |
+| `comment` | 任意 | CROW PASSごとのコメント。CROW PASS履歴ページに表示します。 |
 | `notes` | 任意 | CROW PASSのお知らせに追加リンクを載せる場合のリスト。各項目に `title` と `url` を設定します。 |
 
 `type` は分類用の情報で、履歴ページへの掲載先は `collections` で指定します。販売期間や掲載日が不明な履歴レコードは、分かる項目だけ登録できます。
@@ -93,6 +94,14 @@ notices:
     periods:
       - start: "2026-12-01"
         end: "2026-12-08"
+  - category: sale
+    type: crowpass
+    title: "「[1月]CROW PASS」販売のお知らせ"
+    url: "https://example.com/crowpass"
+    edition: "2027-01"
+    collections:
+      - crowpass
+    comment: "特典の内容やおすすめポイントなど"
 ```
 
 `collections` に `crowpass` または `limited_packages` を設定すると、対応する履歴ページにも表示されます。CROW PASSの履歴には `edition` を `YYYY-MM` 形式で、限定パッケージの履歴には告知日を `published_on` に `YYYY-MM-DD` 形式で設定してください。スケジュールの終了日は開始日と同日またはそれ以降にしてください。イベント、販売の順に分け、それぞれ終了日の早い順に、端末の現在日時を基準に過去3日から7日先まで（今日を含む11日間）の曜日付きタイムラインに表示します。予定期間がないお知らせはスケジュールには表示されません。

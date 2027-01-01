@@ -427,6 +427,12 @@ def load_notices():
         ):
             raise ValueError(f'{notice_label}.name must be non-empty')
 
+        comment = notice.get('comment')
+        if comment is not None and (
+            not isinstance(comment, str) or not comment.strip()
+        ):
+            raise ValueError(f'{notice_label}.comment must be non-empty')
+
         url = notice.get('url')
         if url is not None:
             if not isinstance(url, str) or not url.strip():
@@ -535,6 +541,7 @@ def load_notices():
             'payment': payment,
             'title': title,
             'name': name,
+            'comment': comment,
             'url': url,
             'published_on': published_on,
             'edition': edition,
@@ -743,6 +750,7 @@ def render_crowpass():
         grouped_notices.setdefault(int(year), []).append({
             'month': f'{int(month)}月',
             'title': notice['title'],
+            'comment': notice['comment'],
             'url': notice['url'],
             'notes': notice['notes'],
         })
@@ -826,6 +834,12 @@ def render_crowpass():
                 f'<span class="timeline-link-icon" aria-hidden="true">{link_icon}</span>'
                 '</a>'
             )
+
+            comment = entry.get('comment')
+            if comment:
+                parts.append(
+                    f'<p class="timeline-comment">{escape(comment)}</p>'
+                )
 
             notes = entry.get('notes') or []
             if notes:

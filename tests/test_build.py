@@ -234,6 +234,31 @@ class PageConfigurationTests(unittest.TestCase):
 
 
 class GeneratedHtmlTests(unittest.TestCase):
+    def test_crowpass_comment_is_rendered_as_escaped_text(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            data_dir = Path(temp_dir)
+            (data_dir / 'notices.yaml').write_text(
+                'notices:\n'
+                '  - category: sale\n'
+                '    type: crowpass\n'
+                '    title: "テストCROW PASS"\n'
+                '    url: "https://example.com/crowpass"\n'
+                '    edition: "2027-01"\n'
+                '    collections:\n'
+                '      - crowpass\n'
+                '    comment: "<script>補足</script>"\n',
+                encoding='utf-8',
+            )
+            with patch.object(site_build, 'DATA_DIR', data_dir):
+                html = site_build.render_crowpass()
+
+        self.assertIn(
+            '<p class="timeline-comment">'
+            '&lt;script&gt;補足&lt;/script&gt;</p>',
+            html,
+        )
+        self.assertNotIn('<script>', html)
+
     def test_build_outputs_pages_menu_and_dynamic_features(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             output_dir = Path(temp_dir) / 'dist'
